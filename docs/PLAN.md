@@ -1,100 +1,196 @@
-# OPS Mindset — Application Plan
+# OPS Mindset — Technical Plan (v1.0 Free)
+
+> **Source of truth for product scope:** [OPS-Mindset-Development-Plan.pdf](OPS-Mindset-Development-Plan.pdf) (Optimal Performance Solutions). This file turns that plan into a technical build plan. Where they differ, the PDF wins on *what* to build; this file decides *how*.
+> **Content source:** *Master Your Mind, Master Your Game* (ebook), kept in `private/` (git-ignored, never shipped in the app).
 
 ## Application: OPS Mindset
-Sports mental-performance app for athletes, coaches, parents, teams and organizations (Optimal Performance Solutions).
+Mobile app that trains the **third pillar** (mental) alongside technical/tactical and physical training. Every exercise follows **Awareness → Action → Reaction (AAR)**. Core loop (Ch. 10): Keeps & Tweaks → Performance Goals → Training Mindset in practice → Game-Day Mindset in competition → repeat.
 
-## Confirmed Stack: Option 1 — Expo + Firebase + RevenueCat + Stripe
-- **App:** Expo (React Native) with Expo Router, TypeScript, EAS Build + EAS Submit, development builds (not Expo Go)
-- **Backend:** Firebase Auth, Cloud Firestore, Cloud Functions (TypeScript), Cloud Storage (audio), Firebase Hosting (web), App Check, Crashlytics (native)
-- **Firebase SDKs:** React Native Firebase (`@react-native-firebase/*`) on iOS/Android for on-disk offline persistence; Firebase JS SDK on web (selected via `.web.ts` platform files)
-- **Push:** Expo Notifications (Expo push service), sent from Cloud Functions
-- **Payments:** RevenueCat (`react-native-purchases`) for individual monthly/yearly subscriptions via Apple/Google in-app purchase; Stripe for organization licenses (web checkout + invoices)
-- **Source control:** Git + private GitHub repo `ops-mindset` on the owner's personal account
+## Confirmed Stack: Expo + React Native Firebase (mobile only)
+- **App:** Expo (React Native, TypeScript), Expo Router, EAS Build + EAS Submit, development builds
+- **Platforms:** iPhone, iPad, Android phones, Android tablets. **No web app.**
+- **Backend:** Firebase Auth (email, Apple, Google), Cloud Firestore (offline persistence on disk), Cloud Functions (TypeScript), Cloud Storage (private book source; audio in v1.1), App Check, Crashlytics (no user identifiers)
+- **Reminders:** `expo-notifications` **local scheduled notifications** (no server push, no push tokens)
+- **Email:** Firebase "Trigger Email" extension + Resend (SMTP) for parental-consent and teen-link emails
+- **AI (admin only):** OpenAI API, called only from a Cloud Function, for drafting tips from the book
+- **Device lock:** `expo-local-authentication` (Face ID / Touch ID / passcode) for profile switching and the parent area
+- **Payments:** none in v1.0. RevenueCat added in v1.1 (OPS Pro); club codes in v2.0.
+- **Source control:** private GitHub repo `guglielmo0522-bit/ops-mindset`
 
-## Date: 2026-12-05 (cost and regulatory figures checked on this date)
+## Date: 2026-12-05 (cost and policy figures checked on this date)
 
 ## Identifiers
-| Item | Value | Note |
-|------|-------|------|
-| Display name | OPS Mindset | Can change later |
-| iOS bundle ID | `com.optimalperformancesolutions.opsmindset` | **Permanent once published.** Lowercase confirmed 2026-12-05 (matches Android). |
-| Android package | `com.optimalperformancesolutions.opsmindset` | Permanent once published |
-| Firebase projects | `ops-mindset-dev`, `ops-mindset-prod` | Separate dev/prod so testing never touches real users' data |
+| Item | Value |
+|------|-------|
+| Display name | OPS Mindset |
+| iOS bundle ID / Android package | `com.optimalperformancesolutions.opsmindset` (permanent once published) |
+| Firebase projects | `ops-mindset-dev`, `ops-mindset-prod` |
+| Owner account | Alex@optimalperformancesolutions.com |
+
+---
+
+## Decisions log (2026-12-05)
+| # | Decision |
+|---|----------|
+| 1 | Parental consent method: **email plus** (confirmation email + delayed follow-up email). Valid only because child data is used internally and never disclosed to third parties. Confirm with legal review before launch. |
+| 2 | Switching profiles and opening the parent area require device Face ID / Touch ID / passcode. |
+| 3 | Teens (13–17) have their own login but **can use the app only after a parent account approves the link**. |
+| 4 | When an under-13 athlete turns 13, the parent is prompted to convert the profile to a linked teen login; data is kept, and the parent view drops to progress-only. |
+| 5 | AI provider for tip drafting: **OpenAI**. Model chosen at build time. |
+| 6 | Crashlytics enabled with no user identifiers attached. No analytics or advertising SDKs. |
+| 7 | English only; not in Apple's Kids Category (general audience with child protections); streak = any completed mental-training activity that day; admin tools live in the app and use tablet layouts on iPad. |
+| 8 | v1.0 is free with no in-app purchases. The code includes a `isPro()` entitlement check (always true in v1.0) so Pro gating in v1.1 is a configuration change, not a refactor. |
 
 ---
 
 ## Architecture Overview
 
 ```
- iOS / Android app (Expo, RN Firebase)      Web app (Expo Router web, Firebase JS SDK)
-        │  offline cache on disk                   │  coach/org dashboard + org checkout
-        ▼                                          ▼
- ┌──────────────────────────── Firebase ─────────────────────────────┐
- │ Auth (email, Apple, Google, custom tokens for child logins)       │
- │ Firestore (users, orgs, teams, memberships, content, progress)    │
- │ Storage (audio files)        Hosting (web build)                  │
- │ Cloud Functions: invites, seat counting, consent, claims, push,   │
- │   Stripe webhooks, RevenueCat webhooks, child-login tokens        │
- └───────────────────────────────────────────────────────────────────┘
-        ▲                         ▲                        ▲
-   RevenueCat ── Apple/Google IAP │                   Stripe (org licenses)
-   (individual subs, Firebase extension writes entitlements + custom claims)
+ iPhone / iPad / Android (Expo app)
+   ├─ Firestore SDK (native, on-disk cache) ── offline reads/writes, auto-sync
+   ├─ Local notifications (reminders, scheduled on device)
+   ├─ Bundled content (exercises, challenges, Commitment text, cues) ── works offline
+   └─ Callable Cloud Functions (need signal): consent, teen link, roles, deletion, tip drafting
+                │
+ ┌──────────── Firebase ────────────────────────────────────────────┐
+ │ Auth · Firestore · Functions · Storage (private book text)       │
+ │ Trigger Email extension → Resend (consent + link emails)         │
+ │ Functions → OpenAI API (admin tip drafts only, book text only)   │
+ └──────────────────────────────────────────────────────────────────┘
 ```
 
-- **Frontend (Expo):** All UI. Reads/writes Firestore directly, protected by security rules. Audio is downloaded to the device (`expo-file-system`) for offline playback and played with `expo-audio` (background playback enabled).
-- **Backend (Cloud Functions):** Anything that must be trusted: granting roles, counting org seats, recording parental consent, issuing child login tokens, handling payment webhooks, sending push notifications.
-- **Access control:** Firebase Auth **custom claims** (small trusted labels on the login token) carry `role`, `accountType` (adult/teen/child), org memberships, and `premium`. Security rules check these.
-- **Premium access** = active RevenueCat entitlement **OR** membership in an organization with an active license. A Cloud Function computes this and sets the `premium` claim.
-- **Offline:** Firestore native persistence caches data on disk; writes queue and sync when signal returns. Downloaded audio is tracked in a local index.
+- **Frontend:** All screens. Reads and writes athlete data directly in Firestore, which works offline and syncs later. Security rules enforce who can see what.
+- **Bundled content:** The six guided exercises, six commitment challenges, Mental Game Commitment, mindset cues and multi-sport examples ship inside the app as typed content files. They work offline and Alex reviews them as normal code changes. Moving them to the admin screen is a v1.3 item.
+- **Cloud Functions (trusted actions):** parental consent records and emails, teen link invites and approval, granting admin roles, account and profile deletion (recursive), and generating AI tip drafts.
+- **Roles:** Firebase Auth **custom claims** (`owner`, `admin`) are set only by functions. Parent, teen and adult status lives on the user document and is enforced by rules.
+- **No live AI reaches athletes.** AI runs only for admins, on the book's text, and its output is saved as drafts that need approval.
 
-### External services and why
+### External services
 | Service | Why |
 |---------|-----|
-| Firebase | Auth, database, server code, file storage, hosting, crash reports in one vendor with a large free tier |
-| Expo EAS | Cloud builds for iOS/Android and store submission without maintaining Xcode/Gradle pipelines |
-| RevenueCat | Handles Apple/Google receipts, renewals, trials, grace periods; syncs to Firebase |
-| Stripe | Organization licenses (per-seat/season), invoices, web checkout — avoids 15–30% store fees on B2B |
-| Expo push service | Single API for iOS/Android notifications |
+| Firebase | Login, offline-capable database, server code, private file storage, crash reports |
+| Expo EAS | Cloud builds and store submission for iOS and Android |
+| Resend (via Firebase Trigger Email) | Sends the consent and follow-up emails required for "email plus", plus teen-link invites |
+| OpenAI | Drafts tips from the book on the admin side |
+| Google Fonts (Oswald, Barlow) | Brand fonts, bundled into the app (no network fetch) |
 
 ---
 
-## Core Features
+## Brand and Design System
+Defined once in `src/theme/` and used by every component.
 
-> **Launch features are TBD — the owner will provide 3–5 must-have features.** They will be added here, then the data model and phases will be extended. The features below are the **foundation** every feature depends on, and are fully specified now.
+| Token | Hex | Use |
+|-------|-----|-----|
+| orange (primary) | `#F7901E` | Main buttons (with **navy text**, 7.6:1), active tab, streaks, key icons |
+| blue (secondary) | `#4378BC` | Secondary buttons, links, selected states, charts, **Practice mode** accent (white text on blue only for buttons and bold text, 4.5:1) |
+| navy | `#0F172A` | Text on orange, headers, dark-mode background, **Game-Day mode** screens |
+| deepNavy | `#011627` | Dark-mode cards, splash screen |
+| slate | `#8893A8` | Labels, helper text, inactive icons, dividers |
+| charcoal | `#2F2927` | Secondary text (light mode) |
+| black / white / offWhite | `#000000` / `#FFFFFF` / `#FAFAFA` | Text and backgrounds |
+| success / error | `#2E9E5B` / `#D64545` | Goal done or Keep logged / destructive actions (warning = orange) |
 
-### Feature: Accounts, roles and age-appropriate sign-up
-- **What:** Sign up / sign in with email, Apple, Google. Neutral age screen (birth month/year) routes users: 18+ adult, 13–17 teen, under 13 child.
-- **Layer:** Frontend screens + Auth + Cloud Functions (claims) + Firestore.
-- **Rules:**
-  - Roles: `athlete`, `parent`, `coach`, `orgAdmin` (a user may hold several via memberships).
-  - Under-13 users **cannot self-register.** A parent account creates the child profile (or approves an org invite for the child). Child signs in with a parent-managed username + PIN via a Cloud Function that issues a custom token — no child email collected.
-  - Store `birthYear` and `ageBand`, not full date of birth (data minimization).
-  - On iOS, use Apple's **Declared Age Range API** where available (required for Texas accounts; see Security).
-- **Services:** Firebase Auth, Sign in with Apple (required by Apple if Google sign-in is offered).
+- **Fonts:** Oswald for headings, buttons and navigation; Barlow for body text.
+- **Themes:** light and dark follow the device setting. Orange and blue are the same in both.
+- **Mode looks:** Practice uses blue accents; Game-Day uses navy with orange accents.
+- **Layouts:** phone first. On tablets (iPad, Android tablets, width ≥ 768) list and detail appear side by side.
+- **Logo:** app icon and splash screen made from OPS's high-resolution logo file (to be provided).
 
-### Feature: Parental consent (COPPA)
-- **What:** Before any child data is collected, the parent gives verifiable consent; parent can review, export and delete the child's data, and revoke consent.
-- **Layer:** Parent screens + Cloud Function `recordConsent` + `consents` collection.
-- **Rules:** Store method, notice version, timestamp, and IP/device for each consent. Separate consent is required before any disclosure to third parties not integral to the service. Consent method (e.g. "text plus", knowledge-based questions, or card verification via Stripe) to be **confirmed with a lawyer** before launch.
+---
 
-### Feature: Organizations, teams and invites
-- **What:** Org admins create an organization and teams, invite coaches/athletes/parents by link or code. Coaches see their teams' athletes.
-- **Layer:** Web dashboard + app screens + Cloud Functions (`acceptInvite`, seat counting).
-- **Rules:** Seats consumed only by athletes. Invite for an under-13 athlete goes to the parent, who must consent before the child joins. Coaches never see child data a parent hasn't approved sharing with the team.
+## Accounts and Family Model
 
-### Feature: Subscriptions and licenses (paywall)
-- **Individuals:** Monthly and yearly subscriptions with a free trial via RevenueCat; paywall screen; restore purchases. Children's purchases are made by the parent (Apple "Ask to Buy" / Google Family Link also apply).
-- **Organizations:** Stripe Checkout (per seat, annual/seasonal) from the web dashboard; Stripe webhook → Cloud Function sets `licenseStatus`, `seatLimit`, `licenseExpiresAt`.
-- **Unlock logic:** Cloud Function recomputes `premium` claim on RevenueCat events, Stripe events and membership changes.
-- **Web:** Individuals on web subscribe through RevenueCat Web Billing (Stripe-backed) so one entitlement works everywhere.
+| Athlete type | Login | Parent view | Data owner in Firestore |
+|---|---|---|---|
+| Under 13 | No own login. Parent signs in and picks the profile. | **Full**: journal, Bank, reflections, goals, progress, settings, export, delete, withdraw consent | Parent's account (`managedBy`) |
+| 13–17 | Own login (email, Apple, Google). Usable only after a parent approves the link. | **Progress only**: streaks, goals completed, activity, settings | Teen's account |
+| 18+ | Own login, no parent link | — | Own account |
 
-### Feature: Audio content delivery (offline-capable)
-- **What:** Content catalog in Firestore, audio in Storage; free vs premium items; download for offline; background playback.
-- **Rules:** Storage rules allow premium files only when the `premium` claim is true. Downloads are deleted on sign-out.
+- **Age check:** a neutral birth month and year question at sign-up routes the user: under 13 to "ask a parent to set up", 13–17 to teen sign-up and parent link, 18+ to an adult account. Only birth year and age band are stored.
+- **One parent account** can hold several under-13 profiles and linked teens. A parent who is also an athlete can add an adult athlete profile for themselves.
+- **Profile picker:** on a signed-in device, athletes tap their profile. Switching profiles or opening the parent area needs Face ID, Touch ID or the device passcode.
+- **Transparency:** under-13 profiles show a friendly note that a parent can see their entries. Teens see exactly what their parent can and can't see.
 
-### Feature: Push notifications
-- **What:** Reminders and coach/team announcements via Expo Notifications.
-- **Rules:** No marketing pushes to child accounts. Tokens stored per device under the user.
+---
+
+## Core Features (v1.0)
+
+### A. Onboarding and Mental Game Commitment
+- Profile: sport (choose from list or type), position or role, competitive level, age band
+- Short intro to the three pillars and AAR
+- Read and sign the Mental Game Commitment (typed name, timestamp)
+- Educational disclaimer ("not psychological or medical services")
+- **Layer:** frontend, plus the athlete document in Firestore
+
+### B. Practice vs. Game Mode (Ch. 7)
+- Choose Practice or Game when starting a session. **Training Mindset** screen (blue): today's performance goals; mistakes are part of learning. **Game-Day Mindset** screen (navy and orange): no technique analysis; cues like "Less thinking, more doing" and "You've put in the work. Now go play."
+- A personal reminder for each mode
+- After the session, a mindset check: Did I use the right mindset? Did I switch? What triggered it? What will I do next time?
+- **Data:** `sessions`
+
+### C. Performance Goals (Ch. 4)
+- Guided flow from an outcome expectation to a controllable goal, with prompts to rewrite the goal in language the athlete controls
+- One tap creates a goal from a Tweak
+- Mark goals as worked on after practice
+- **Data:** `goals`
+
+### D. Confidence Bank and Drainers (Ch. 6)
+- Deposits in four categories (strengths and abilities, accomplishments, positive feedback, challenges overcome), plus confidence statements
+- A list of Drainers, each paired with a Bank entry or statement
+- **Make a Withdrawal:** pick a drainer and its paired evidence appears instantly. Works offline.
+- **Data:** `bank`, `drainers`
+
+### E. Focus and Refocus Builder (Ch. 5)
+- Lists of controllables and uncontrollables, and a distractions inventory
+- Refocus technique: cue word, physical reset and/or reset breath
+- Rehearsal drills and reminders, plus a usage log after sessions ("Did I use it? Did it work?")
+- Works offline
+- **Data:** `focus` (one document), `refocusLogs`
+
+### F. Pre-Game Mental Warm-Up (Ch. 8)
+- Pre-game thoughts check: sort thoughts into helpful and unhelpful
+- Choose tools (statements, Bank review, breathing, music, process goals; visualization is a v1.1 placeholder)
+- Routine builder in four phases: day before, on the way, 30 minutes before, immediately before
+- Guided run-through steps through each phase. Works offline.
+- **Data:** `routines`
+
+### G. Keeps & Tweaks (Ch. 9)
+- Quick post-game check-in about emotions only, with no analysis
+- Full reflection later, prompted by the athlete's own reflection reminder (the book suggests the next day)
+- Keeps and Tweaks prompts covering effort, decisions, execution, mindset and response to challenges
+- Tweak → Goal in one tap
+- Follow-up after the next practice: Did I work on my goals? What progress did I make?
+- Full reflection history
+- **Data:** `reflections`
+
+### H. Commitment Challenges
+- Each chapter's signed commitment (Ch. 4–9) becomes a one-week challenge with daily check-ins
+- **Data:** `challenges`
+
+### K. Reminders (user-configured)
+- Types: Bank review, refocus practice, pre-game warm-up, Keeps & Tweaks reflection, challenge check-ins (daily tip in v1.1)
+- Schedules: daily, weekly or specific days and times
+- Settings sync in Firestore. Each device schedules local notifications for the profiles used on it, and reschedules on login, profile switch or settings change.
+- **Data:** `reminders`
+
+### L. Progress Tracking (basic)
+- Streak, confidence and focus check-ins over time, goals created and worked on, reflections completed, tweaks turned into goals, mindset accuracy
+- Each athlete has a `summary/progress` document, the **only** athlete data a teen's parent can read
+
+### Parent area
+- Manage under-13 profiles (full view), approve and view linked teens (progress only)
+- Consent status, withdraw consent, export data (JSON emailed or shared from the device), delete a profile or the whole account
+
+### Admin screen (owner and admins only)
+- **Owner** (Alex) grants and removes admin access. **Admins** have full content tools but can't manage admins.
+- **Generate drafts:** choose count and topic. A Cloud Function sends the book text to OpenAI and saves results as `draft` tips. Never uses athlete data.
+- **Review queue:** filter by topic and status; approve one, selected or all; edit, reject, re-tag; write tips by hand
+- **Library view:** approved count, how many remain before repeats, topic balance
+- **Change history:** who approved, edited or rejected each tip, and when
+- Tips are **not shown to athletes in v1.0**. The library is built up ahead of Pro.
+
+### Account deletion (store requirement)
+- In-app deletion for athletes (adult or teen) and parents (removes all profiles). A Cloud Function deletes the Auth user and all Firestore data recursively.
 
 ---
 
@@ -103,210 +199,232 @@ Sports mental-performance app for athletes, coaches, parents, teams and organiza
 ### users/{uid}
 | Field | Type | Description |
 |-------|------|-------------|
-| displayName | string | Shown in app (children: first name or nickname only) |
-| accountType | `'adult' \| 'teen' \| 'child'` | From age band |
-| birthYear | number | Not full DOB |
-| roles | string[] | `athlete`, `parent`, `coach`, `orgAdmin` |
-| parentUids | string[] | For child/teen accounts linked to parents |
-| consentStatus | `'not_required' \| 'pending' \| 'granted' \| 'revoked'` | Children only need `granted` to use the app |
-| analyticsAllowed | boolean | Always false for children |
+| email | string | Login email |
+| accountType | `'parent' \| 'teen' \| 'adult'` | Set at sign-up. `parent` is an adult who manages children. |
+| birthYear | number? | Teens and adults (not stored for parents unless they add an athlete profile) |
+| linkedParentUid | string? | Teen only |
+| linkStatus | `'none' \| 'pending' \| 'approved'` | Teen only; the app is locked until `approved` |
 | createdAt | timestamp | |
 
-### users/{uid}/devices/{deviceId}
+### athletes/{athleteId}
+One per athlete (child profile, teen or adult). All training data lives under it.
 | Field | Type | Description |
 |-------|------|-------------|
-| expoPushToken | string | Push token |
-| platform | string | ios / android / web |
-| updatedAt | timestamp | |
+| kind | `'child' \| 'teen' \| 'adult'` | |
+| ownerUid | string | Who may read and write: the parent (child) or the athlete's own uid |
+| parentUid | string? | Teen: the linked parent (progress read only). Child: same as ownerUid. |
+| displayName | string | First name or nickname |
+| birthYear | number | Used for the turning-13 prompt |
+| sport, position, level | string | From onboarding |
+| commitmentSignedAt | timestamp? | Mental Game Commitment |
+| practiceReminderText, gameReminderText | string | Personal mode reminders |
+| consentId | string? | Child only |
+
+**Subcollections under athletes/{athleteId}** (private; owner only):
+`sessions` (mode, mindsetCheck answers, date) · `goals` (outcome, goalText, fromTweakId?, status, workedOnDates[]) · `bank` (category, text, createdAt) · `drainers` (text, pairedBankIds[]) · `focus` (controllables[], uncontrollables[], distractions[], cueWord, physicalReset, resetBreath) · `refocusLogs` (used, worked, date) · `routines` (phases{dayBefore, onTheWay, thirtyMin, immediately}: tools[], thoughtsCheck) · `reflections` (quickCheckIn emotion, keeps[], tweaks[], followUp, gameDate) · `challenges` (chapter, startedAt, checkIns[]) · `checkins` (confidence 1–5, focus 1–5, date) · `reminders` (type, schedule, time, enabled)
+
+**athletes/{athleteId}/summary/progress** (owner writes; the owner *and* a linked teen's parent can read): streakDays, lastActiveDate, goalsCreated, goalsWorkedOn, reflectionsCompleted, tweaksToGoals, mindsetAccuracy, challengesCompleted.
 
 ### consents/{consentId}
 | Field | Type | Description |
 |-------|------|-------------|
-| parentUid | string | Consenting parent |
-| childUid | string | Child account |
-| method | string | Verification method used |
-| noticeVersion | string | Version of privacy notice shown |
-| scopes | string[] | e.g. `core`, `shareWithTeam:{teamId}` |
-| grantedAt / revokedAt | timestamp | |
+| parentUid, athleteId | string | |
+| method | `'email_plus'` | |
+| noticeVersion | string | Version of the children's privacy notice |
+| confirmationSentAt, followUpSentAt | timestamp | The two emails required by "email plus" |
+| grantedAt, revokedAt | timestamp? | |
 
-### organizations/{orgId}
+### teenLinks/{linkId}
 | Field | Type | Description |
 |-------|------|-------------|
-| name | string | |
-| type | string | club, school, academy, pro team |
-| licenseStatus | `'none' \| 'active' \| 'past_due' \| 'expired'` | Set by Stripe webhook only |
-| seatLimit / seatsUsed | number | Athlete seats |
-| licenseExpiresAt | timestamp | |
-| stripeCustomerId | string | Server-only field |
-
-### organizations/{orgId}/teams/{teamId}
-| Field | Type | Description |
-|-------|------|-------------|
-| name, sport, season | string | |
-| coachUids | string[] | |
-
-### memberships/{orgId}_{uid}
-| Field | Type | Description |
-|-------|------|-------------|
-| orgId, uid | string | |
-| role | string | orgAdmin, coach, athlete, parent |
-| teamIds | string[] | |
-| status | `'invited' \| 'pending_consent' \| 'active' \| 'removed'` | |
-
-### invites/{code}
-| Field | Type | Description |
-|-------|------|-------------|
-| orgId, teamId, role | string | |
-| email | string? | Optional target (parent email for child athletes) |
+| teenUid | string | |
+| parentEmail | string | Invite target |
+| code | string | Single-use, expires |
+| status | `'pending' \| 'approved' \| 'declined' \| 'expired'` | |
 | expiresAt | timestamp | |
-| usedBy | string? | |
 
-### content/{contentId}
+### tips/{tipId} and tips/{tipId}/history/{eventId}
 | Field | Type | Description |
 |-------|------|-------------|
-| title, description | string | |
-| type | `'audio'` (+ more later) | |
-| storagePath | string | Path in Storage |
-| durationSec | number | |
-| premium | boolean | |
-| minAgeBand | string | Lets content be hidden from children |
-| tags | string[] | sport, skill (focus, confidence, pre-game…) |
+| text | string | |
+| topic | `'confidence' \| 'focus' \| 'pressure' \| 'mistakes' \| 'preparation' \| 'reflection'` | |
+| status | `'draft' \| 'approved' \| 'rejected'` | |
+| source | `'ai' \| 'manual'` | |
+| createdBy, approvedBy | string | uid |
+| createdAt, approvedAt | timestamp | |
+| history | action (`created/edited/approved/rejected/retagged`), byUid, at, before/after | |
 
-### customers/{uid} (written by RevenueCat Firebase extension)
-Subscription events and entitlements; not written by the app.
+### admins/{uid}
+Mirror of admin role for listing in the owner screen. The real permission is the custom claim.
 
-**Relationships:** a user has many memberships; an organization has many teams and memberships; a parent links to many children via `parentUids` + `consents`; content is shared by all users.
+### Storage
+`private/book/master-your-mind.txt`: extracted ebook text, readable only by Cloud Functions (rules deny all clients).
 
-*(Feature-specific collections such as progress, journals or check-ins will be added once launch features are defined. Any child mental-health journaling will be treated as highly sensitive.)*
+**Relationships:** a parent user owns many child athletes and approves many teen links. A teen or adult user owns one athlete. Each athlete has many entries in its subcollections. Tips are global and visible only to admins in v1.0.
 
 ---
 
 ## User Flows
 
-### Adult athlete signs up and subscribes
-1. Opens app, chooses sign-up, enters birth month/year (18+).
-2. App creates account; Cloud Function sets claims (`accountType: adult`, `role: athlete`).
-3. User browses free content; taps premium item → paywall.
-4. Purchases via Apple/Google through RevenueCat → extension writes entitlement → `premium` claim set → content unlocks.
+### Parent sets up a child (under 13)
+1. Parent signs up (18+) and chooses "Add my athlete".
+2. App shows the children's privacy notice and educational disclaimer; the parent agrees.
+3. Function records consent and sends the confirmation email, with the follow-up email sent automatically about 48 hours later. The child profile is created.
+4. Parent hands over the device. The child taps their profile and does onboarding and the Commitment. Switching profiles needs Face ID or the passcode.
 
-### Parent adds an under-13 athlete
-1. Parent signs up (adult), chooses "Add my child".
-2. App shows the children's privacy notice; parent completes the verifiable consent step.
-3. Cloud Function records consent, creates child account (no email), returns a username + PIN.
-4. Child signs in on their device with username + PIN; sees age-appropriate content; analytics off.
+### Teen signs up (13–17)
+1. Teen signs up with email, Apple or Google and enters their birth month and year.
+2. App asks for a parent's email. Function creates a link invite and emails the parent.
+3. Parent signs in or creates an account and approves. The teen's app unlocks, and the parent sees progress only.
 
-### Organization buys a license and invites a team
-1. Org admin signs up on web, creates organization and team.
-2. Chooses seats and pays with Stripe Checkout.
-3. Stripe webhook → Cloud Function activates license.
-4. Admin shares invite link; athletes join (child athletes: parent receives invite and consents first); each active athlete gets `premium`.
+### The core loop
+1. After a game: quick emotion check-in, then the reflection reminder fires the next day.
+2. Keeps & Tweaks; tap a Tweak to create a Performance Goal.
+3. Practice: open Practice mode to see today's goals, then do the mindset check afterward and mark goals worked on.
+4. Game day: run the pre-game routine and open Game mode. Use Make a Withdrawal or the refocus technique as needed, all offline.
+5. Streak and progress update; the cycle repeats.
 
-### Offline session in a locker room
-1. Athlete downloads a session earlier with signal.
-2. In the locker room with no signal, opens app; Firestore serves cached data, audio plays from the device.
-3. Progress written offline is queued and syncs automatically later.
+### Admin drafts and approves tips
+1. Admin opens the hidden Admin tab and chooses "Generate 25 drafts, topic: focus".
+2. Function reads the book text, calls OpenAI and saves 25 drafts.
+3. Admin edits, approves or rejects tips; each action is logged in history.
 
 ---
 
 ## Recommended File and Folder Structure
-
 ```
 ops-mindset/
-├── app/                         # Expo Router screens (file = route)
-│   ├── _layout.tsx              # Root layout: providers, auth gate
-│   ├── (auth)/                  # Sign-in, sign-up, age screen, child login
-│   ├── (app)/(tabs)/            # Main tabs for signed-in users
-│   ├── (parent)/                # Child management, consent, data review
-│   ├── (org)/                   # Org/team admin (primarily web)
-│   └── paywall.tsx              # Subscription screen
+├── app/                          # Expo Router screens
+│   ├── _layout.tsx               # Providers, theme, auth + profile gate
+│   ├── (auth)/                   # Welcome, age check, sign in/up, teen link pending
+│   ├── (parent)/                 # Profiles, add child, consent, teen approvals, parent views, export/delete
+│   ├── profile-picker.tsx        # "Who's training?" picker (device-auth to switch)
+│   ├── (onboarding)/             # Sport profile, pillars + AAR intro, Commitment
+│   ├── (athlete)/(tabs)/         # Home, Train (Practice/Game), Confidence, Reflect, Progress
+│   ├── (athlete)/…               # Goals, refocus builder, routine run-through, challenges, reminders
+│   └── (admin)/                  # Tip queue, generate, library, history, manage admins (owner)
 ├── src/
-│   ├── lib/firebase/            # index.ts (RN Firebase) + index.web.ts (JS SDK)
-│   ├── services/                # auth, users, orgs, content, purchases, audio, push
-│   ├── hooks/                   # useAuth, useEntitlement, useDownloads…
-│   ├── components/              # Shared UI
-│   ├── types/                   # Data model types (shared with functions)
-│   ├── constants/               # Theme, config
-│   └── utils/                   # Errors, logging, formatting
-├── functions/                   # Cloud Functions (TypeScript)
-│   └── src/                     # claims, invites, consent, stripe, revenuecat, push
-├── firestore.rules              # Database security rules
-├── storage.rules                # File security rules
-├── firestore.indexes.json
-├── firebase.json / .firebaserc  # Firebase config, dev/prod aliases
-├── app.config.ts                # Expo config (reads env vars)
-├── eas.json                     # Build profiles: development, preview, production
-├── .env.example                 # Placeholder env vars (no secrets)
-├── docs/PLAN.md                 # This plan
-└── __tests__/ + functions tests # Jest + Firebase emulator rule tests
+│   ├── theme/                    # Colors, fonts, spacing, light/dark, Practice/Game variants
+│   ├── components/               # Buttons, cards, inputs, split-view for tablets
+│   ├── content/                  # Book-derived exercises, challenges, Commitment, cues (reviewed by Alex)
+│   ├── lib/firebase.ts           # React Native Firebase setup (offline persistence)
+│   ├── services/                 # auth, athletes, goals, bank, reflections, reminders, admin…
+│   ├── hooks/                    # useAuth, useActiveAthlete, useIsPro, useDeviceAuth…
+│   ├── types/                    # Data model types (shared with functions)
+│   └── utils/                    # Errors, dates/streaks, logging
+├── functions/src/                # consent, teenLinks, roles, deleteAccount, generateTips, email
+├── firestore.rules / storage.rules / firestore.indexes.json
+├── firebase.json / .firebaserc   # dev + prod aliases, emulator config
+├── app.config.ts / eas.json      # Expo config; development / preview / production builds
+├── assets/                       # Icon, splash, fonts
+├── private/                      # Ebook + originals (git-ignored)
+├── docs/                         # PLAN.md, OPS-Mindset-Development-Plan.pdf
+└── tests: __tests__/ (app, Jest) · functions/test/ · rules tests (Firebase emulator)
 ```
 
 ---
 
-## Development Phases
+## Development Phases (mirrors the PDF roadmap, 16 weeks)
 
-### Phase 1: Foundation (can start now, independent of launch features)
-- Scaffold Expo app (TypeScript, Expo Router); Git init; private GitHub repo `ops-mindset`
-- Create Firebase dev project; add iOS/Android/web apps; install RN Firebase + JS SDK split
-- EAS setup and first iOS/Android development builds
-- `.env.example`, config, ESLint/Prettier, Jest
-- Data model types; Firestore and Storage security rules with emulator tests
-- Auth: email, Apple, Google; age screen; claims function; child custom-token login
-- Parent consent flow (method finalized with legal review)
-- Orgs, teams, memberships, invites (Cloud Functions)
-- RevenueCat + paywall skeleton; Stripe org checkout + webhook; `premium` claim logic
-- Navigation shell with role-based routing
+### Phase 1: Planning, design and content (Weeks 1–2)
+- Scaffold the Expo app; Git; set up the dev Firebase project; EAS; first development builds on iPhone and Android
+- Design system (`src/theme`), fonts, core components, light and dark themes, Practice and Game looks
+- App icon and splash screen (needs the logo file)
+- Draft the six exercises, six challenges, cues and multi-sport examples from the book into `src/content/` **for Alex's review**
+- Draft the privacy policy and children's privacy notice (with legal review)
+- **Owner tasks:** Google Play developer account, D-U-N-S number, Resend account, OpenAI API key, logo files
 
-### Phase 2: Core Features
-- **To be defined once launch features are provided.** Likely includes audio library with offline downloads and background playback.
+### Phase 2: App foundation (Weeks 3–5)
+- Sign-in (email, Apple, Google), age check, parent accounts, email-plus consent, multiple child profiles, profile picker with device authentication
+- Teen accounts and parent linking (invite, approval, lock until approved)
+- Onboarding and the Mental Game Commitment; Home dashboard
+- Reminders engine (local notifications)
+- Account and profile deletion; data export
+- Roles: athlete, parent, admin, owner (custom claims; bootstrap the owner account)
+- Firestore security rules with emulator tests; offline persistence verified
 
-### Phase 3: Polish
-- Expo push notifications (reminders, team announcements; none marketing to children)
-- Error handling, loading/empty/offline states, retry on reconnect
-- Crashlytics (native) with children's identifiers excluded; accessibility pass
-- Crisis-resources screen (e.g. 988 in the US) and "not medical advice" notices
+### Phase 3: Core loop (Weeks 6–10)
+- Practice and Game mode with mindset check; Performance Goals; Confidence Bank, Drainers and Make a Withdrawal
+- Focus and Refocus Builder; pre-game routine builder and run-through; Keeps & Tweaks with Tweak → Goal
+- Streak and progress summary; parent views (full and progress-only)
+- Test each feature on phones and tablets as it's built
 
-### Phase 4: Launch Preparation
-- Production Firebase project, App Check, budget alerts
-- Privacy policy, children's privacy notice, terms; legal review (COPPA, state laws)
-- App Store / Play Store listings, age ratings, data-safety forms, privacy nutrition labels
-- RevenueCat products in App Store Connect and Play Console; sandbox purchase testing
-- TestFlight / Play internal testing; EAS Submit
+### Phase 4: Content, admin screen and polish (Weeks 11–12)
+- Commitment challenges; progress tracking
+- Admin screen: roles, OpenAI draft generation, review queue, edit, reject, re-tag, hand-written tips, library view, history
+- Generate the first batch of drafts; refine tablet layouts
+
+### Phase 5: Testing and launch (Weeks 13–16)
+- Beta with 30–50 Da Fonte Pro Training athletes and families via TestFlight and Google Play testing tracks
+- Accessibility (contrast, Dynamic Type, screen-reader labels), bug fixes on many device sizes
+- Privacy, security and COPPA review; Apple privacy labels; Google Play data-safety form and Families declarations
+- Set up the production Firebase project, App Check and budget alerts; store submission; public launch
+
+### After v1.0 (from the PDF)
+- **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, daily tips, 3–5 visualization tracks, advanced analytics
+- **v1.2:** AI Performance Coach with safety guardrails
+- **v1.3:** personalized tips, more audio, video lessons, content admin
+- **v2.0:** club licenses and coach view
 
 ---
 
-## Third-Party Services
-| Service | Purpose | Free tier (checked 2026-12-05) | Paid cost |
+## Third-Party Services and Costs
+| Service | Purpose | Free tier (checked 2026-12-05) | Expected v1.0 cost |
 |---------|---------|-----------|-----------|
-| Firebase (Blaze) | Auth, Firestore, Functions, Storage, Hosting | Firestore 50K reads / 20K writes per day, 1 GiB; Functions 2M calls/mo; Storage 5 GB + 50K downloads/day | Pay as you go; est. $0–10/mo at 1K users, $30–80/mo at 10K (mostly audio egress) |
-| Expo EAS | Builds and store submission | Free plan with limited low-priority builds/month | Starter $19/mo |
-| RevenueCat | Individual subscriptions | Free up to $2,500 monthly tracked revenue | 1% of tracked revenue above that |
-| Stripe | Org licenses, web billing | No monthly fee | 2.9% + $0.30 per US card charge |
-| Apple Developer Program | iOS publishing | — | $99/year |
+| Firebase (Blaze plan, needed for Functions) | Auth, Firestore, Functions, Storage, Crashlytics | Firestore 50K reads / 20K writes per day; Functions 2M calls/month; Storage 5 GB | ~$0 through beta and early launch |
+| Expo EAS | Builds and submission | Free plan with limited monthly builds | $0 (Starter $19/month only if faster builds are needed) |
+| Resend | Consent and link emails | 3,000/month, 100/day | $0 |
+| OpenAI API | Admin tip drafting | Pay per use | A few dollars per few hundred tips |
+| Apple Developer Program | iOS publishing | — | $99/year (owner already has an account) |
 | Google Play Console | Android publishing | — | $25 one time |
-| GitHub | Private repo | Free private repos | — |
-| Expo push service | Notifications | Free | — |
+| GitHub | Private repo | Free | $0 |
 
 ---
 
-## Security Considerations
-- **Authentication:** Firebase Auth (email, Apple, Google); child accounts via server-issued custom tokens only after parental consent. Roles and premium status live in custom claims set only by Cloud Functions.
-- **Authorization:** Firestore and Storage rules deny by default; every rule tested in the Firebase emulator. Org billing fields (`licenseStatus`, `stripeCustomerId`) are server-write-only.
-- **Secrets:** Stripe secret key, webhook secrets and RevenueCat secret key are stored in Firebase Secret Manager (`firebase functions:secrets:set`), never in the app. Firebase client config and RevenueCat public SDK keys are public by design and go in `EXPO_PUBLIC_*` variables. `.env` is git-ignored. App Check blocks requests from non-genuine apps.
-- **Children (COPPA, amended rule in force since April 22, 2026):** verifiable parental consent before collecting child data; separate consent before any non-integral third-party disclosure; no ads or third-party analytics on child accounts; data minimization (no child email, birth year only); parent can review/delete; written data-retention policy. **Legal review required before launch.**
-- **State app-store age laws:** Texas's App Store Accountability Act is in effect (injunction stayed June 2026); Apple provides the Declared Age Range API and PermissionKit Significant Change API. Plan to integrate on iOS; monitor other states (e.g. Utah, Louisiana).
-- **Store placement:** Ship as a general-audience app (not in Apple's Kids Category), with child accounts handled under parent control. Revisit if marketing targets primarily under-13s.
-- **Mental-health data:** Not covered by HIPAA unless working with covered entities, but treat as sensitive: encrypted in transit and at rest (Firebase default), minimal access for coaches, clear disclaimers, crisis resources, no diagnosis claims.
-- **Payments:** Never trust the client; entitlements only from RevenueCat/Stripe webhooks verified by signature.
+## Security, Privacy and Store Compliance
+- **Authentication:** Firebase Auth. Parents and adults must verify their email before adding children. Teens are locked until their parent approves the link.
+- **Authorization (rules, deny by default):**
+  - Athlete data: only `ownerUid` can read or write.
+  - Progress summary: the owner, plus a linked teen's `parentUid`, can read.
+  - Tips: admins only.
+  - Consents and links: written by functions only.
+  - Book text: no client access.
+  - Every rule is covered by emulator tests.
+- **Children (COPPA, amended rule in force since April 22, 2026):**
+  - Verifiable parental consent by email plus before any child data is collected.
+  - No third-party disclosure, ads or analytics.
+  - Data minimization: no child email or full birth date.
+  - Parents can review, export and delete, and can withdraw consent at any time.
+  - Written data-retention policy.
+  - **Legal review required before launch.**
+- **Stores:**
+  - **Google Play Families policy** applies (under-13 audience); only Families-compliant SDKs are used.
+  - **Apple:** general-audience listing with child protections; age ratings match in both stores; in-app account deletion.
+  - **Texas age-assurance law:** use Apple's Declared Age Range API on iOS. Verify Google's equivalent at launch.
+- **Secrets:** the OpenAI key and Resend SMTP credentials live in Firebase Secret Manager. Firebase client config is public by design. `.env` and `private/` are git-ignored. App Check blocks requests that don't come from the genuine app.
+- **AI:** admin-side only, receives book text only, output is always reviewed before athletes could see it (v1.1+).
+- **Content safety:** educational disclaimer in onboarding and in the consent flow. A crisis-resources screen (988) is reachable from settings.
+- **Crashlytics:** no user IDs, emails or names attached.
+
+---
+
+## Owner Action Items (start now; some take weeks)
+1. **Google Play developer account as an organization** (Optimal Performance Solutions). It needs a free **D-U-N-S number**, which can take up to 30 days. Personal accounts created after November 2023 must run a 14-day closed test with at least 12 testers before going to production.
+2. **Apple Developer account:** confirm it's enrolled as the organization, so "Optimal Performance Solutions" shows as the seller.
+3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
+4. **OpenAI API key** (organization account, with a spending limit set).
+5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
+6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow.
+7. **Alex reviews** the drafted exercises, challenges and cues.
 
 ---
 
 ## Estimated Build Time
-| Phase | Estimate |
-|-------|----------|
-| Phase 1 Foundation (incl. parental consent, orgs, payments plumbing) | 4–5 weeks |
-| Phase 2 Core features | 4–6 weeks (depends on features) |
-| Phase 3 Polish | 2 weeks |
-| Phase 4 Launch prep (store review, legal, sandbox testing) | 2–3 weeks |
-| **Total to MVP** | **12–16 weeks** |
-
-Under-13 support adds about 2 weeks versus an adults-only app, plus legal review time. **Decision (2026-12-05): child accounts ship in the initial launch**, so the legal review of the consent method must start during Phase 1 to avoid blocking store submission.
+| Phase | Weeks |
+|-------|-------|
+| 1 Planning, design, content | 1–2 |
+| 2 Foundation (accounts, consent, linking, reminders, roles, offline) | 3–5 |
+| 3 Core loop | 6–10 |
+| 4 Content, admin, polish | 11–12 |
+| 5 Beta, review, launch | 13–16 |
+| **Total** | **~16 weeks**, plus store review (longer for apps used by children) |

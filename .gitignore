@@ -41,3 +41,6 @@ yarn-error.*
 .DS_Store
 *.tsbuildinfo
 coverage/
+
+# Private source material (ebook, logo originals) — never commit
+private/
