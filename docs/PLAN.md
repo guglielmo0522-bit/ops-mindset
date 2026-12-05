@@ -294,7 +294,7 @@ Mirror of admin role for listing in the owner screen. The real permission is the
 ## Recommended File and Folder Structure
 ```
 ops-mindset/
-├── app/                          # Expo Router screens
+├── src/app/                      # Expo Router screens (SDK 58 default location)
 │   ├── _layout.tsx               # Providers, theme, auth + profile gate
 │   ├── (auth)/                   # Welcome, age check, sign in/up, teen link pending
 │   ├── (parent)/                 # Profiles, add child, consent, teen approvals, parent views, export/delete
