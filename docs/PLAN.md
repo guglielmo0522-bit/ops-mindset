@@ -9,7 +9,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 ## Confirmed Stack: Expo + React Native Firebase (mobile only)
 - **App:** Expo (React Native, TypeScript), Expo Router, EAS Build + EAS Submit, development builds
 - **Platforms:** iPhone, iPad, Android phones, Android tablets. **No web app.**
-- **Backend:** Firebase Auth (email, Apple, Google), Cloud Firestore (offline persistence on disk), Cloud Functions (TypeScript), Cloud Storage (private book source; audio in v1.1), App Check, Crashlytics (no user identifiers)
+- **Backend:** Firebase Auth (email and Google everywhere; Apple on iOS/iPadOS), Cloud Firestore (offline persistence on disk), Cloud Functions (TypeScript), Cloud Storage (private book source; audio in v1.1), App Check, Crashlytics (no user identifiers)
 - **Reminders:** `expo-notifications` **local scheduled notifications** (no server push, no push tokens)
 - **Email:** Firebase "Trigger Email" extension + Resend (SMTP) for parental-consent and teen-link emails
 - **AI (admin only):** OpenAI API, called only from a Cloud Function, for drafting tips from the book
@@ -41,6 +41,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 7 | English only; not in Apple's Kids Category (general audience with child protections); streak = any completed mental-training activity that day; admin tools live in the app and use tablet layouts on iPad. |
 | 8 | v1.0 is free with no in-app purchases. The code includes a `isPro()` entitlement check (always true in v1.0) so Pro gating in v1.1 is a configuration change, not a refactor. |
 | 9 | Collect the full date of birth (day, month, year) so age changes happen on the actual birthday. (Changed 2026-12-05 from month and year only.) |
+| 10 | Sign-in methods at launch: email + Apple + Google on iPhone and iPad; email + Google on Android. Apple sign-in on Android (web-based, needs an Apple Services ID) is deferred until users ask for it. |
 
 ---
 

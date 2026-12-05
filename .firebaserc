@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "ops-mindset-dev",
+    "dev": "ops-mindset-dev"
+  }
+}

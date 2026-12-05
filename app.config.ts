@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
@@ -12,6 +14,26 @@ const BUNDLE_ID = 'com.optimalperformancesolutions.opsmindset';
 const bundleId = isProd ? BUNDLE_ID : `${BUNDLE_ID}.${variant}`;
 const name = isProd ? 'OPS Mindset' : `OPS Mindset (${variant === 'development' ? 'Dev' : 'Preview'})`;
 
+/**
+ * Firebase native config files. Locally they live in private/firebase (git-ignored);
+ * on EAS they come from "file" environment variables with the same names.
+ */
+const googleServicesJson = process.env.GOOGLE_SERVICES_JSON ?? './private/firebase/google-services.json';
+const googleServiceInfoPlist = process.env.GOOGLE_SERVICE_INFO_PLIST ?? './private/firebase/GoogleService-Info.plist';
+
+/**
+ * Google Sign-In needs REVERSED_CLIENT_ID, which Firebase adds to the plist only after the
+ * Google provider is enabled. Add the plugin only when it is present so builds keep working until then.
+ */
+function plistHasReversedClientId(path: string): boolean {
+  try {
+    return existsSync(path) && readFileSync(path, 'utf8').includes('<key>REVERSED_CLIENT_ID</key>');
+  } catch {
+    return false;
+  }
+}
+const googleSignInReady = plistHasReversedClientId(googleServiceInfoPlist);
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name,
@@ -25,10 +47,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: bundleId,
     supportsTablet: true,
+    usesAppleSignIn: true,
+    googleServicesFile: googleServiceInfoPlist,
     config: { usesNonExemptEncryption: false },
   },
   android: {
     package: bundleId,
+    googleServicesFile: googleServicesJson,
     adaptiveIcon: {
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundColor: '#FFFFFF',
@@ -48,6 +73,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         dark: { backgroundColor: '#FFFFFF' },
       },
     ],
+    // Firebase Apple SDK 13+ is Swift Package Manager only and needs dynamic frameworks (RN Firebase v27 README).
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    '@react-native-firebase/app',
+    '@react-native-firebase/auth',
+    'expo-apple-authentication',
+    ...(googleSignInReady ? ['@react-native-google-signin/google-signin'] : []),
   ],
   experiments: {
     typedRoutes: true,
@@ -55,6 +86,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     appVariant: variant,
+    googleSignInReady,
     eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
   },
 });

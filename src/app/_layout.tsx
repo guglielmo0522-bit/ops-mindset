@@ -4,34 +4,50 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
-
-  useEffect(() => {
-    // Auth and the active profile will also gate the splash in later groups.
-    if (fontsLoaded || fontError) SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
-
   // Fonts are bundled, so this resolves almost instantly. If loading fails we fall back to system fonts.
   if (!fontsLoaded && !fontError) return null;
 
   return (
     <ThemeProvider>
-      <RootStack />
+      <AuthProvider>
+        <RootStack />
+      </AuthProvider>
     </ThemeProvider>
   );
 }
 
 function RootStack() {
   const { scheme, colors } = useTheme();
+  const { initializing, user, emailVerified } = useAuth();
+
+  useEffect(() => {
+    if (!initializing) SplashScreen.hideAsync();
+  }, [initializing]);
+
+  if (initializing) return null;
+
+  const signedIn = !!user;
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !emailVerified}>
+          <Stack.Screen name="verify-email" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && emailVerified}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+      </Stack>
     </>
   );
 }
