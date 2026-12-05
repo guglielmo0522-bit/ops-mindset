@@ -1,0 +1,43 @@
+/** Age bands from the plan (section 4). */
+export const AGE = {
+  childMax: 12, // Under 13: parent-managed profile
+  teenMin: 13,
+  teenMax: 17, // 13–17: own login, linked to a parent
+  adultMin: 18,
+} as const;
+
+export type AgeBand = 'child' | 'teen' | 'adult';
+
+/** Age from birth month/year (day not collected). Uses the lower bound so nobody is placed older than they are. */
+export function ageFromBirth(birthYear: number, birthMonth: number, today = new Date()): number {
+  let age = today.getFullYear() - birthYear;
+  if (today.getMonth() + 1 <= birthMonth) age -= 1;
+  return age;
+}
+
+export function ageBandFor(age: number): AgeBand {
+  if (age <= AGE.childMax) return 'child';
+  if (age <= AGE.teenMax) return 'teen';
+  return 'adult';
+}
+
+/** COPPA "email plus": confirmation email now, follow-up email after a delay. */
+export const CONSENT = {
+  method: 'email_plus',
+  noticeVersion: '2026-12-draft', // Bump whenever the children's privacy notice text changes
+  followUpDelayHours: 48,
+} as const;
+
+export const TEEN_LINK = {
+  inviteExpiryDays: 7,
+} as const;
+
+/** v1.0 is fully free. Pro gating is switched on in v1.1. */
+export const PRO_GATING_ENABLED = false;
+
+/** Educational disclaimer adapted from the ebook's copyright page. Shown in onboarding and the consent flow. */
+export const DISCLAIMER =
+  'OPS Mindset is for educational and informational purposes only. It helps athletes build mental performance skills such as confidence, focus and handling pressure. It is not a replacement for individualized instruction, professional coaching, psychological services, or medical advice.';
+
+/** Crisis resource (US). Shown on the support screen. */
+export const CRISIS_RESOURCE = { label: '988 Suicide & Crisis Lifeline', phone: '988', text: '988' } as const;
