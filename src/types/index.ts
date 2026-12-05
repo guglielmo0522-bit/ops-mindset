@@ -1,5 +1,6 @@
 export * from './admin';
 export * from './athlete';
+export * from './callables';
 export * from './collections';
 export * from './common';
 export * from './consent';

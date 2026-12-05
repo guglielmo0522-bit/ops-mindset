@@ -1,6 +1,13 @@
+import { Link } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
 import { AppText, Button, Screen } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
+import { watchOwnedAthletes } from '@/services/family';
+import { minTouchTarget, useTheme } from '@/theme';
+import type { AthleteDoc, WithId } from '@/types';
 
 /** Temporary signed-in home. Replaced by the profile picker and Home dashboard in later groups. */
 export default function Home() {
@@ -18,6 +25,50 @@ export default function Home() {
           Role: {adminRole}
         </AppText>
       ) : null}
+      {account?.accountType === 'parent' && user ? <ParentAthletes uid={user.uid} /> : null}
     </Screen>
   );
 }
+
+function ParentAthletes({ uid }: { uid: string }) {
+  const { colors, radii, spacing } = useTheme();
+  const [athletes, setAthletes] = useState<WithId<AthleteDoc>[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(
+    () => watchOwnedAthletes(uid, setAthletes, () => setError('We couldn’t load your athletes. Check your connection.')),
+    [uid],
+  );
+
+  return (
+    <View style={{ gap: spacing.md }}>
+      <AppText variant="h2">Your athletes</AppText>
+      {error ? <AppText color="error">{error}</AppText> : null}
+      {athletes?.length === 0 ? (
+        <AppText color="textSecondary">Add your first athlete to get started.</AppText>
+      ) : null}
+      {athletes?.map((a) => (
+        <Link key={a.id} href={{ pathname: '/athlete/[athleteId]', params: { athleteId: a.id } }} asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${a.displayName}, ${a.sport}`}
+            style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md, padding: spacing.lg }]}
+          >
+            <AppText variant="h3">{a.displayName}</AppText>
+            <AppText variant="bodySmall" color="textSecondary">
+              {a.sport}
+              {a.kind === 'child' ? ' · under 13' : ''}
+            </AppText>
+          </Pressable>
+        </Link>
+      ))}
+      <Link href="/add-child" asChild>
+        <Button label="Add an athlete under 13" variant="secondary" />
+      </Link>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { minHeight: minTouchTarget, borderWidth: 1 },
+});

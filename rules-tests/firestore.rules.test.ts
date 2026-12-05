@@ -248,6 +248,29 @@ describe('consents and teen links (server-written)', () => {
     await assertFails(getDoc(doc(as('other', { email: 'other@example.com' }), 'teenLinks/l1')));
     await assertFails(updateDoc(doc(as('teen1'), 'teenLinks/l1'), { status: 'approved' }));
   });
+
+  it('keeps the email outbox server-only', async () => {
+    await seed('mail/m1', { to: 'parent1@example.com', message: { subject: 'Hi' } });
+    await assertFails(getDoc(doc(as('parent1'), 'mail/m1')));
+    await assertFails(getDocs(collection(as('parent1'), 'mail')));
+    await assertFails(addDoc(collection(as('parent1'), 'mail'), { to: 'anyone@example.com', message: { subject: 'Spam' } }));
+  });
+
+  it('never lets the app create a child profile directly', async () => {
+    await seed('users/parent1', { accountType: 'parent', email: 'parent1@example.com', linkStatus: 'none' });
+    await assertFails(
+      setDoc(doc(as('parent1'), 'athletes/c9'), {
+        kind: 'child',
+        ownerUid: 'parent1',
+        parentUid: 'parent1',
+        displayName: 'Mia',
+        birthDate: '2016-04-10',
+        sport: 'Soccer',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
 });
 
 // ---------------------------------------------------------------------------

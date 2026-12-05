@@ -14,6 +14,6 @@ setGlobalOptions({
   maxInstances: 10,
 });
 
-// Functions are added in Group 6 (core feature logic):
-// consent (email plus), teen links, roles (owner/admin), account and profile deletion, tip drafting (OpenAI).
-export {};
+export { addChildProfile, sendConsentFollowUps, withdrawChildConsent } from './consent/index.js';
+
+// Still to come: teen links, roles (owner/admin), account deletion and data export, tip drafting (OpenAI).

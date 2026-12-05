@@ -1,6 +1,7 @@
 import { getApp } from '@react-native-firebase/app';
 import { getAuth } from '@react-native-firebase/auth';
 import { initializeFirestore } from '@react-native-firebase/firestore';
+import { getFunctions } from '@react-native-firebase/functions';
 
 /**
  * React Native Firebase reads its configuration from the native
@@ -17,3 +18,6 @@ export const db = initializeFirestore(firebaseApp, {
   persistence: true,
   ignoreUndefinedProperties: true,
 });
+
+/** Callable Cloud Functions (consent, teen links, deletion). They need a connection, unlike Firestore. */
+export const functions = getFunctions(firebaseApp, 'us-central1');

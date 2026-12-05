@@ -1,6 +1,12 @@
 import type { TimestampLike } from './common';
 
-/** consents/{consentId} — written only by Cloud Functions. */
+export type ConsentFollowUpStatus = 'pending' | 'sent' | 'cancelled';
+
+/**
+ * consents/{consentId} — written only by Cloud Functions.
+ * "Email plus": the parent consents in the signed-in app, gets a confirmation email straight away,
+ * and a follow-up email after CONSENT.followUpDelayHours. Kept after withdrawal as the consent history.
+ */
 export interface ConsentDoc {
   parentUid: string;
   athleteId: string;
@@ -9,6 +15,7 @@ export interface ConsentDoc {
   parentEmail: string;
   confirmationSentAt?: TimestampLike;
   followUpDueAt: TimestampLike;
+  followUpStatus: ConsentFollowUpStatus; // Queried by the scheduled follow-up job
   followUpSentAt?: TimestampLike;
   grantedAt: TimestampLike;
   revokedAt?: TimestampLike;

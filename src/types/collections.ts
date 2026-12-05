@@ -6,6 +6,8 @@ export const COLLECTIONS = {
   teenLinks: 'teenLinks',
   tips: 'tips',
   admins: 'admins',
+  /** Outbox read by the Firebase Trigger Email extension. Server-only. */
+  mail: 'mail',
 } as const;
 
 export const ATHLETE_SUBCOLLECTIONS = [
