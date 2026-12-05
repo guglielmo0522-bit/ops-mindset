@@ -40,6 +40,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 6 | Crashlytics enabled with no user identifiers attached. No analytics or advertising SDKs. |
 | 7 | English only; not in Apple's Kids Category (general audience with child protections); streak = any completed mental-training activity that day; admin tools live in the app and use tablet layouts on iPad. |
 | 8 | v1.0 is free with no in-app purchases. The code includes a `isPro()` entitlement check (always true in v1.0) so Pro gating in v1.1 is a configuration change, not a refactor. |
+| 9 | Collect the full date of birth (day, month, year) so age changes happen on the actual birthday. (Changed 2026-12-05 from month and year only.) |
 
 ---
 
@@ -106,7 +107,7 @@ Defined once in `src/theme/` and used by every component.
 | 13–17 | Own login (email, Apple, Google). Usable only after a parent approves the link. | **Progress only**: streaks, goals completed, activity, settings | Teen's account |
 | 18+ | Own login, no parent link | — | Own account |
 
-- **Age check:** a neutral birth month and year question at sign-up routes the user: under 13 to "ask a parent to set up", 13–17 to teen sign-up and parent link, 18+ to an adult account. Only birth year and age band are stored.
+- **Age check:** a neutral date-of-birth question (day, month, year) at sign-up routes the user: under 13 to "ask a parent to set up", 13–17 to teen sign-up and parent link, 18+ to an adult account. Date of birth is stored so the app can prompt on the 13th and 18th birthdays.
 - **One parent account** can hold several under-13 profiles and linked teens. A parent who is also an athlete can add an adult athlete profile for themselves.
 - **Profile picker:** on a signed-in device, athletes tap their profile. Switching profiles or opening the parent area needs Face ID, Touch ID or the device passcode.
 - **Transparency:** under-13 profiles show a friendly note that a parent can see their entries. Teens see exactly what their parent can and can't see.
@@ -201,7 +202,7 @@ Defined once in `src/theme/` and used by every component.
 |-------|------|-------------|
 | email | string | Login email |
 | accountType | `'parent' \| 'teen' \| 'adult'` | Set at sign-up. `parent` is an adult who manages children. |
-| birthYear | number? | Teens and adults (not stored for parents unless they add an athlete profile) |
+| birthDate | string? "YYYY-MM-DD" | Teens and adults (not stored for parents unless they add an athlete profile) |
 | linkedParentUid | string? | Teen only |
 | linkStatus | `'none' \| 'pending' \| 'approved'` | Teen only; the app is locked until `approved` |
 | createdAt | timestamp | |
@@ -214,7 +215,7 @@ One per athlete (child profile, teen or adult). All training data lives under it
 | ownerUid | string | Who may read and write: the parent (child) or the athlete's own uid |
 | parentUid | string? | Teen: the linked parent (progress read only). Child: same as ownerUid. |
 | displayName | string | First name or nickname |
-| birthYear | number | Used for the turning-13 prompt |
+| birthDate | string "YYYY-MM-DD" | Used for the turning-13 and turning-18 prompts |
 | sport, position, level | string | From onboarding |
 | commitmentSignedAt | timestamp? | Mental Game Commitment |
 | practiceReminderText, gameReminderText | string | Personal mode reminders |
@@ -273,7 +274,7 @@ Mirror of admin role for listing in the owner screen. The real permission is the
 4. Parent hands over the device. The child taps their profile and does onboarding and the Commitment. Switching profiles needs Face ID or the passcode.
 
 ### Teen signs up (13–17)
-1. Teen signs up with email, Apple or Google and enters their birth month and year.
+1. Teen signs up with email, Apple or Google and enters their date of birth.
 2. App asks for a parent's email. Function creates a link invite and emails the parent.
 3. Parent signs in or creates an account and approves. The teen's app unlocks, and the parent sees progress only.
 
@@ -393,7 +394,7 @@ ops-mindset/
 - **Children (COPPA, amended rule in force since April 22, 2026):**
   - Verifiable parental consent by email plus before any child data is collected.
   - No third-party disclosure, ads or analytics.
-  - Data minimization: no child email or full birth date.
+  - Data minimization: no child email; date of birth is collected only to apply the age rules and is never shown outside the family.
   - Parents can review, export and delete, and can withdraw consent at any time.
   - Written data-retention policy.
   - **Legal review required before launch.**

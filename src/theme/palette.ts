@@ -8,6 +8,7 @@ export const palette = {
   blue: '#4378BC', // Brand secondary: secondary buttons, links, selected, charts, Practice accent
   navy: '#0F172A', // Text on orange, headers, dark background, Game-Day screens
   deepNavy: '#011627', // Dark-mode cards and elevated surfaces
+  blueText: '#3D70B0', // Slightly darker brand blue for small link text on light backgrounds (4.9:1)
   slate: '#8893A8', // Inactive icons, dividers; labels on dark backgrounds
   slateText: '#5B6478', // Darker slate for helper text on light backgrounds (5.7:1 on off-white)
   charcoal: '#2F2927', // Secondary text in light mode

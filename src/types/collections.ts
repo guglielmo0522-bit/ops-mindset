@@ -1,0 +1,34 @@
+/** Firestore paths in one place so the app, rules tests and functions agree. */
+export const COLLECTIONS = {
+  users: 'users',
+  athletes: 'athletes',
+  consents: 'consents',
+  teenLinks: 'teenLinks',
+  tips: 'tips',
+  admins: 'admins',
+} as const;
+
+export const ATHLETE_SUBCOLLECTIONS = [
+  'sessions',
+  'goals',
+  'bank',
+  'drainers',
+  'focus',
+  'refocusLogs',
+  'routines',
+  'reflections',
+  'challenges',
+  'checkins',
+  'reminders',
+  'summary',
+] as const;
+export type AthleteSubcollection = (typeof ATHLETE_SUBCOLLECTIONS)[number];
+
+export const paths = {
+  user: (uid: string) => `${COLLECTIONS.users}/${uid}`,
+  athlete: (athleteId: string) => `${COLLECTIONS.athletes}/${athleteId}`,
+  athleteCollection: (athleteId: string, sub: AthleteSubcollection) => `${COLLECTIONS.athletes}/${athleteId}/${sub}`,
+  progressSummary: (athleteId: string) => `${COLLECTIONS.athletes}/${athleteId}/summary/progress`,
+  focusPlan: (athleteId: string) => `${COLLECTIONS.athletes}/${athleteId}/focus/plan`,
+  tipHistory: (tipId: string) => `${COLLECTIONS.tips}/${tipId}/history`,
+} as const;

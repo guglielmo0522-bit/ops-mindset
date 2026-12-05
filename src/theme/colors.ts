@@ -36,7 +36,7 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     onPrimary: palette.navy,
     secondary: palette.blue,
     onSecondary: palette.white,
-    link: palette.blue,
+    link: palette.blueText,
     success: palette.success,
     error: palette.error,
     warning: palette.orange,

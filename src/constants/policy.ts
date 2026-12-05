@@ -8,10 +8,16 @@ export const AGE = {
 
 export type AgeBand = 'child' | 'teen' | 'adult';
 
-/** Age from birth month/year (day not collected). Uses the lower bound so nobody is placed older than they are. */
-export function ageFromBirth(birthYear: number, birthMonth: number, today = new Date()): number {
-  let age = today.getFullYear() - birthYear;
-  if (today.getMonth() + 1 <= birthMonth) age -= 1;
+/**
+ * Age in whole years from a full date of birth ("YYYY-MM-DD") on the device's local calendar.
+ * A 29 February birthday counts from 1 March in non-leap years.
+ */
+export function ageFromBirthDate(birthDate: string, today = new Date()): number {
+  const [y, m, d] = birthDate.split('-').map(Number);
+  let age = today.getFullYear() - y;
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  if (month < m || (month === m && day < d)) age -= 1;
   return age;
 }
 
