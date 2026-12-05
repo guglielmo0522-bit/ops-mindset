@@ -1,0 +1,25 @@
+{
+  "name": "ops-mindset-functions",
+  "private": true,
+  "main": "lib/index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "sync-shared": "node scripts/sync-shared.mjs",
+    "prebuild": "npm run sync-shared",
+    "build": "tsc",
+    "typecheck": "npm run sync-shared && tsc --noEmit",
+    "serve": "npm run build && firebase emulators:start --only functions,firestore,auth",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~6.0.3"
+  }
+}

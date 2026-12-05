@@ -51,3 +51,6 @@ yarn-error.*
 .DS_Store
 *.tsbuildinfo
 coverage/
+
+# Generated copy of src/types for Cloud Functions
+functions/src/shared/

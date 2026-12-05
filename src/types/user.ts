@@ -11,15 +11,17 @@ export type AccountType = 'parent' | 'teen' | 'adult';
 
 export type TeenLinkStatus = 'none' | 'pending' | 'approved';
 
-/** users/{uid} */
+/**
+ * users/{uid}
+ * The profile picker lists athletes by query (ownerUid == uid, or parentUid == uid for linked teens),
+ * so there is no editable list of athlete IDs here.
+ */
 export interface UserDoc extends Audited {
   email: string;
   accountType: AccountType;
   birthDate?: LocalDate; // "YYYY-MM-DD"; teens and adults (parents only if they add their own athlete profile)
   linkedParentUid?: string; // Teen only
   linkStatus: TeenLinkStatus; // 'none' for parents and adults
-  /** Athletes this account can open in the profile picker. */
-  athleteIds: string[];
 }
 
 /** Admin roles live in Firebase Auth custom claims, set only by Cloud Functions. */

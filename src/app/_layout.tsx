@@ -25,15 +25,19 @@ export default function RootLayout() {
 
 function RootStack() {
   const { scheme, colors } = useTheme();
-  const { initializing, user, emailVerified } = useAuth();
-
-  useEffect(() => {
-    if (!initializing) SplashScreen.hideAsync();
-  }, [initializing]);
-
-  if (initializing) return null;
+  const { initializing, user, emailVerified, account } = useAuth();
 
   const signedIn = !!user;
+  const ready = signedIn && emailVerified;
+  // Keep the splash up while a verified user's account record loads.
+  const loading = initializing || (ready && account === undefined);
+
+  useEffect(() => {
+    if (!loading) SplashScreen.hideAsync();
+  }, [loading]);
+
+  if (loading) return null;
+
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -44,7 +48,10 @@ function RootStack() {
         <Stack.Protected guard={signedIn && !emailVerified}>
           <Stack.Screen name="verify-email" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && emailVerified}>
+        <Stack.Protected guard={ready && account === null}>
+          <Stack.Screen name="finish-setup" />
+        </Stack.Protected>
+        <Stack.Protected guard={ready && !!account}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
       </Stack>

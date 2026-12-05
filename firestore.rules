@@ -1,0 +1,167 @@
+rules_version = '2';
+
+// OPS Mindset — Firestore security rules.
+// Deny by default. Every rule here has emulator tests in rules-tests/.
+// Privacy model (docs/PLAN.md, "Accounts and Family Model"):
+//  - Athlete training data: only the athlete's owner (the parent for under-13 profiles; the athlete for teens/adults).
+//  - Teens: locked out of training data until a parent approves the link (athlete.parentUid set by a Cloud Function).
+//  - Linked teen's parent: reads the athlete profile and progress summary only, never journal data.
+//  - Consents, teen links, roles and child profiles: written only by Cloud Functions (Admin SDK bypasses rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && request.auth.token.get('role', '') in ['owner', 'admin']; }
+    function emailVerified() {
+      return signedIn() && (request.auth.token.get('email_verified', false) == true
+        || request.auth.token.firebase.sign_in_provider in ['apple.com', 'google.com']);
+    }
+    function isLocalDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function optStr(d, key, max) { return !(key in d) || str(d[key], max); }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function stampedNow(d) { return d.createdAt == request.time && d.updatedAt == request.time; }
+
+    function userDoc() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function athleteDoc(a) { return get(/databases/$(database)/documents/athletes/$(a)).data; }
+    // A teen athlete becomes active only once a parent approves the link.
+    function isActive(ath) { return ath.kind != 'teen' || ath.get('parentUid', null) != null; }
+    function canTrain(a) {
+      let ath = athleteDoc(a);
+      return signedIn() && ath.ownerUid == uid() && isActive(ath);
+    }
+    function ownsOrParents(a) {
+      let ath = athleteDoc(a);
+      return signedIn() && (ath.ownerUid == uid() || ath.get('parentUid', null) == uid());
+    }
+
+    // ---------- users/{uid} ----------
+    function validNewUser(d) {
+      return d.keys().hasOnly(['email', 'accountType', 'birthDate', 'linkStatus', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['email', 'accountType', 'linkStatus', 'createdAt', 'updatedAt'])
+        && str(d.email, 254)
+        && d.accountType in ['parent', 'teen', 'adult']
+        && (d.accountType == 'teen' ? d.linkStatus == 'pending' : d.linkStatus == 'none')
+        && (d.accountType == 'parent' ? (!('birthDate' in d) || isLocalDate(d.birthDate)) : isLocalDate(d.birthDate))
+        && stampedNow(d);
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && uid() == userId;
+      allow create: if signedIn() && uid() == userId && validNewUser(request.resource.data);
+      // Account type, date of birth and link status are fixed; link changes go through Cloud Functions.
+      allow update: if signedIn() && uid() == userId && changedOnly(['updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // ---------- athletes/{athleteId} ----------
+    function profileFieldsValid(d) {
+      return str(d.displayName, 40) && d.displayName.size() > 0
+        && str(d.sport, 60)
+        && optStr(d, 'position', 60)
+        && (!('level' in d) || d.level in ['recreational', 'club', 'high_school', 'academy', 'college', 'professional', 'other'])
+        && optStr(d, 'commitmentSignedName', 80)
+        && optStr(d, 'practiceReminderText', 280)
+        && optStr(d, 'gameReminderText', 280)
+        && (!('commitmentSignedAt' in d) || d.commitmentSignedAt is timestamp)
+        && (!('onboardingCompletedAt' in d) || d.onboardingCompletedAt is timestamp);
+    }
+
+    // Teens and adults create their own athlete record. Child profiles are created by the consent function.
+    function validSelfAthlete(d) {
+      let u = userDoc();
+      return d.keys().hasOnly(['kind', 'ownerUid', 'displayName', 'birthDate', 'sport', 'position', 'level',
+          'commitmentSignedAt', 'commitmentSignedName', 'onboardingCompletedAt', 'practiceReminderText',
+          'gameReminderText', 'createdAt', 'updatedAt'])
+        && d.ownerUid == uid()
+        && ((d.kind == 'teen' && u.accountType == 'teen') || (d.kind == 'adult' && u.accountType in ['adult', 'parent']))
+        && isLocalDate(d.birthDate)
+        && d.birthDate == u.get('birthDate', d.birthDate)
+        && profileFieldsValid(d)
+        && stampedNow(d);
+    }
+
+    match /athletes/{athleteId} {
+      allow read: if signedIn() && (resource.data.ownerUid == uid() || resource.data.get('parentUid', null) == uid());
+      allow create: if signedIn() && validSelfAthlete(request.resource.data);
+      allow update: if signedIn() && resource.data.ownerUid == uid()
+        && changedOnly(['displayName', 'sport', 'position', 'level', 'commitmentSignedAt', 'commitmentSignedName',
+            'onboardingCompletedAt', 'practiceReminderText', 'gameReminderText', 'updatedAt'])
+        && profileFieldsValid(request.resource.data)
+        && request.resource.data.updatedAt == request.time;
+      // Deleting an athlete (and all their data) is done by a Cloud Function.
+      allow delete: if false;
+
+      // Progress summary: the owner writes it; a linked teen's parent may read it.
+      match /summary/{docId} {
+        allow read: if ownsOrParents(athleteId);
+        allow create, update: if docId == 'progress' && canTrain(athleteId);
+        allow delete: if false;
+      }
+
+      // Private training data. Never readable by a teen's parent.
+      match /{sub}/{docId} {
+        function isTrainingCollection() {
+          return sub in ['sessions', 'goals', 'bank', 'drainers', 'focus', 'refocusLogs', 'routines',
+            'reflections', 'challenges', 'checkins', 'reminders'];
+        }
+        allow read, delete: if isTrainingCollection() && canTrain(athleteId);
+        allow create, update: if isTrainingCollection() && canTrain(athleteId)
+          && request.resource.data.size() <= 40;
+      }
+    }
+
+    // ---------- consents/{consentId} (Cloud Functions only) ----------
+    match /consents/{consentId} {
+      allow read: if signedIn() && resource.data.parentUid == uid();
+      allow write: if false;
+    }
+
+    // ---------- teenLinks/{linkId} (Cloud Functions only) ----------
+    match /teenLinks/{linkId} {
+      allow read: if signedIn() && (resource.data.teenUid == uid()
+        || (emailVerified() && resource.data.parentEmail == request.auth.token.email.lower()));
+      allow write: if false;
+    }
+
+    // ---------- tips/{tipId} (admins only) ----------
+    function validTip(d) {
+      return d.keys().hasOnly(['text', 'topic', 'status', 'source', 'batchId', 'createdBy', 'createdAt', 'updatedAt',
+          'approvedBy', 'approvedAt', 'serveOrder'])
+        && str(d.text, 600) && d.text.size() > 0
+        && d.topic in ['confidence', 'focus', 'pressure', 'mistakes', 'preparation', 'reflection']
+        && d.status in ['draft', 'approved', 'rejected']
+        && d.source in ['ai', 'manual']
+        && d.updatedAt == request.time
+        && (d.status != 'approved' || (d.approvedBy is string && d.approvedAt is timestamp));
+    }
+
+    match /tips/{tipId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && validTip(request.resource.data)
+        && request.resource.data.createdBy == uid() && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && validTip(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.source == resource.data.source;
+      allow delete: if isAdmin();
+
+      // Append-only change history.
+      match /history/{eventId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && request.resource.data.byUid == uid() && request.resource.data.at == request.time
+          && request.resource.data.action in ['created', 'edited', 'approved', 'rejected', 'retagged'];
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- admins/{uid} (Cloud Functions only) ----------
+    match /admins/{adminUid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

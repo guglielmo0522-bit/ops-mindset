@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// OPS Mindset — Cloud Storage rules.
+// v1.0 stores only the private book text (read by Cloud Functions via the Admin SDK, which bypasses rules).
+// Deny all client access. Visualization audio (v1.1) will get its own read rule for Pro users.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
