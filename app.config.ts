@@ -10,6 +10,10 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const variant = process.env.APP_VARIANT ?? 'development';
 const isProd = variant === 'production';
 
+/** EAS project (not secret). Overridable with EXPO_OWNER / EAS_PROJECT_ID, e.g. after a transfer to an OPS account. */
+const EAS_OWNER = 'linogugdev71s-team';
+const EAS_PROJECT_ID = '23c78531-b83e-4483-adaa-1798aa63474b';
+
 const BUNDLE_ID = 'com.optimalperformancesolutions.opsmindset';
 const bundleId = isProd ? BUNDLE_ID : `${BUNDLE_ID}.${variant}`;
 const name = isProd ? 'OPS Mindset' : `OPS Mindset (${variant === 'development' ? 'Dev' : 'Preview'})`;
@@ -38,7 +42,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name,
   slug: 'ops-mindset',
-  owner: process.env.EXPO_OWNER || undefined,
+  owner: process.env.EXPO_OWNER || EAS_OWNER,
   version: '1.0.0',
   orientation: 'default',
   icon: './assets/images/icon.png',
@@ -90,6 +94,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     appVariant: variant,
     googleSignInReady,
-    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+    eas: { projectId: process.env.EAS_PROJECT_ID || EAS_PROJECT_ID },
   },
 });
