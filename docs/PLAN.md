@@ -361,6 +361,11 @@ ops-mindset/
 - Accessibility (contrast, Dynamic Type, screen-reader labels), bug fixes on many device sizes
 - Privacy, security and COPPA review; Apple privacy labels; Google Play data-safety form and Families declarations
 - Set up the production Firebase project, App Check and budget alerts; store submission; public launch
+- Production Firebase project checks (learned on dev, 2026-12-06):
+  - Deploy Firebase Hosting before testing auth emails, so email links carry the Web API key (empty `apiKey=` gives "The selected page mode is invalid")
+  - Send Firebase Auth emails (verification, password reset) from the OPS domain, not `firebaseapp.com`: AOL and Yahoo drop the default sender
+  - Set a functions container-image cleanup policy (`firebase functions:artifacts:setpolicy`)
+- Decide whether an adult athlete account can later add children (today only parent accounts can; account type is fixed at sign-up)
 
 ### After v1.0 (from the PDF)
 - **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, daily tips, 3–5 visualization tracks, advanced analytics
