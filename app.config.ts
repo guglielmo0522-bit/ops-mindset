@@ -78,6 +78,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@react-native-firebase/app',
     '@react-native-firebase/auth',
     'expo-apple-authentication',
+    // Face ID / Touch ID / passcode for switching profiles and opening the parent area.
+    ['expo-local-authentication', { faceIDPermission: 'OPS Mindset uses Face ID so only you can switch athlete profiles or open the parent area.' }],
+    'expo-secure-store',
     ...(googleSignInReady ? ['@react-native-google-signin/google-signin'] : []),
   ],
   experiments: {
