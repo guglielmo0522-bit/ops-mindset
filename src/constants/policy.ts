@@ -36,6 +36,8 @@ export const CONSENT = {
 
 export const TEEN_LINK = {
   inviteExpiryDays: 7,
+  /** Invites a teen can send in 24 hours, so the app can't be used to spam someone's inbox. */
+  maxInvitesPerDay: 5,
 } as const;
 
 /** v1.0 is fully free. Pro gating is switched on in v1.1. */

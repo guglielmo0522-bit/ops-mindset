@@ -4,6 +4,8 @@ export const COLLECTIONS = {
   athletes: 'athletes',
   consents: 'consents',
   teenLinks: 'teenLinks',
+  /** teenLinkCodes/{sha256(code)} → { linkId }. Server-only, so codes can't be guessed from their hashes. */
+  teenLinkCodes: 'teenLinkCodes',
   tips: 'tips',
   admins: 'admins',
   /** Outbox read by the Firebase Trigger Email extension. Server-only. */

@@ -249,6 +249,22 @@ describe('consents and teen links (server-written)', () => {
     await assertFails(updateDoc(doc(as('teen1'), 'teenLinks/l1'), { status: 'approved' }));
   });
 
+  it('keeps invite code hashes server-only, even from the teen and the invited parent', async () => {
+    await seed('teenLinkCodes/abc123', { linkId: 'l1' });
+    await assertFails(getDoc(doc(as('teen1'), 'teenLinkCodes/abc123')));
+    await assertFails(getDoc(doc(as('mom', { email: 'mom@example.com' }), 'teenLinkCodes/abc123')));
+    await assertFails(getDocs(collection(as('teen1'), 'teenLinkCodes')));
+    await assertFails(setDoc(doc(as('teen1'), 'teenLinkCodes/x'), { linkId: 'l1' }));
+  });
+
+  it('lets a parent list requests sent to their email, and a teen list their own', async () => {
+    await assertSucceeds(
+      getDocs(query(collection(as('mom', { email: 'mom@example.com' }), 'teenLinks'), where('parentEmail', '==', 'mom@example.com'))),
+    );
+    await assertFails(getDocs(collection(as('mom', { email: 'mom@example.com' }), 'teenLinks')));
+    await assertSucceeds(getDocs(query(collection(as('teen1'), 'teenLinks'), where('teenUid', '==', 'teen1'))));
+  });
+
   it('keeps the email outbox server-only', async () => {
     await seed('mail/m1', { to: 'parent1@example.com', message: { subject: 'Hi' } });
     await assertFails(getDoc(doc(as('parent1'), 'mail/m1')));

@@ -24,6 +24,7 @@ function AppStack() {
   const { account } = useAuth();
   const { ready, activeAthlete, parentUnlocked, loadError } = useActiveAthlete();
   const isParent = account?.accountType === 'parent';
+  const teenLocked = account?.accountType === 'teen' && account.linkStatus !== 'approved';
 
   if (isParent && !ready) {
     return (
@@ -35,8 +36,12 @@ function AppStack() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={!isParent}>
+      <Stack.Protected guard={!isParent && !teenLocked}>
         <Stack.Screen name="index" />
+      </Stack.Protected>
+      {/* Teens can't use the app until a parent approves the link. */}
+      <Stack.Protected guard={teenLocked}>
+        <Stack.Screen name="teen-link" />
       </Stack.Protected>
       <Stack.Protected guard={isParent && !activeAthlete}>
         <Stack.Screen name="profile-picker" />
@@ -49,6 +54,7 @@ function AppStack() {
         <Stack.Screen name="parent" />
         <Stack.Screen name="add-child" />
         <Stack.Screen name="athlete/[athleteId]" />
+        <Stack.Screen name="approve-teen" />
       </Stack.Protected>
     </Stack>
   );

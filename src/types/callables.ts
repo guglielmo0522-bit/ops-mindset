@@ -5,6 +5,9 @@ export const CALLABLES = {
   addChildProfile: 'addChildProfile',
   withdrawChildConsent: 'withdrawChildConsent',
   deleteAccount: 'deleteAccount',
+  requestTeenLink: 'requestTeenLink',
+  approveTeenLink: 'approveTeenLink',
+  declineTeenLink: 'declineTeenLink',
 } as const;
 
 /** A verified parent adds an under-13 athlete and gives "email plus" consent in one step. */
@@ -37,6 +40,33 @@ export type DeleteAccountRequest = Record<string, never>;
 
 export interface DeleteAccountResponse {
   deletedAthletes: number;
+}
+
+/** A teen sets up their athlete profile and invites a parent by email. Replaces any pending invite. */
+export interface RequestTeenLinkRequest {
+  displayName: string;
+  sport: string;
+  parentEmail: string;
+}
+
+export interface RequestTeenLinkResponse {
+  linkId: string;
+}
+
+/** A verified parent approves either a request sent to their email (linkId) or one from an emailed code. */
+export type ApproveTeenLinkRequest = { linkId: string } | { code: string };
+
+export interface ApproveTeenLinkResponse {
+  teenAthleteId: string;
+  teenDisplayName: string;
+}
+
+export interface DeclineTeenLinkRequest {
+  linkId: string;
+}
+
+export interface DeclineTeenLinkResponse {
+  declined: true;
 }
 
 /** Limits shared by the app form and the server check. */

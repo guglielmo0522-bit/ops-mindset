@@ -6,4 +6,5 @@ export * from './DeleteAccountButton';
 export * from './ProfileCard';
 export * from './Screen';
 export * from './SocialSignIn';
+export * from './TeenRequests';
 export * from './TextField';

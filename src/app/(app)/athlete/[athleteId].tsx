@@ -82,6 +82,12 @@ export default function AthleteManage() {
           </AppText>
         </>
       ) : null}
+      {athlete.kind === 'teen' ? (
+        <AppText>
+          {name} has their own login. You see their progress, like streaks and goals completed, but not their journal
+          or reflections. Progress details arrive with the core training features.
+        </AppText>
+      ) : null}
     </Screen>
   );
 }
