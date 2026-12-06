@@ -200,6 +200,11 @@ Designed now so the data model and email setup are ready; built and switched on 
 - **Library view:** approved count, how many remain before repeats, topic balance
 - **Change history:** who approved, edited or rejected each tip, and when
 - Tips are **not shown to users in v1.0**, in the app or by email. The library is built up ahead of Pro (v1.1), when in-app daily tips and tip digest emails (feature M) launch together.
+- **Users (added 2026-12-06):** owner and admins see a searchable list of registered accounts: email, account type (parent, teen, adult), sign-up date, email verified, last active, teen link status, and the number of under-13 profiles under a parent. Totals by account type and new sign-ups this week.
+  - Never shown: children's names or birth dates, or any training data (journal, reflections, Bank entries).
+  - **Export to CSV is owner only**, and every export is recorded in an audit log (who, when, how many rows).
+  - Read through a Cloud Function (Admin SDK) that checks the role claim, so security rules keep `users/{uid}` readable only by its owner.
+  - For support and running the service only. The list is not a mailing list: marketing email needs the user's opt-in (the Pro tip digest subscription).
 
 ### Account deletion (store requirement)
 - In-app deletion for athletes (adult or teen) and parents (removes all profiles). A Cloud Function deletes the Auth user and all Firestore data recursively.
@@ -266,6 +271,9 @@ One per athlete (child profile, teen or adult). All training data lives under it
 | createdBy, approvedBy | string | uid |
 | createdAt, approvedAt | timestamp | |
 | history | action (`created/edited/approved/rejected/retagged`), byUid, at, before/after | |
+
+### adminAuditLog/{eventId}
+Written only by Cloud Functions; readable by the owner. Records sensitive admin actions such as user-list exports: `action`, `byUid`, `at`, `rowCount`.
 
 ### admins/{uid}
 Mirror of admin role for listing in the owner screen. The real permission is the custom claim.
@@ -365,6 +373,7 @@ ops-mindset/
 ### Phase 4: Content, admin screen and polish (Weeks 11–12)
 - Commitment challenges; progress tracking
 - Admin screen: roles, OpenAI draft generation, review queue, edit, reject, re-tag, hand-written tips, library view, history
+- Admin Users screen: account list and totals; owner-only CSV export with audit log
 - Generate the first batch of drafts; refine tablet layouts
 
 ### Phase 5: Testing and launch (Weeks 13–16)
@@ -405,6 +414,7 @@ ops-mindset/
   - Athlete data: only `ownerUid` can read or write.
   - Progress summary: the owner, plus a linked teen's `parentUid`, can read.
   - Tips: admins only.
+  - User list: admins and owner only, through a Cloud Function; no child names, birth dates or training data. CSV export is owner only and logged.
   - Consents and links: written by functions only.
   - Book text: no client access.
   - Every rule is covered by emulator tests.
@@ -433,7 +443,7 @@ ops-mindset/
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`). Plan for Resend's paid tier when tip digests launch with OPS Pro (v1.1).
-6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow.
+6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support.
 7. **Alex reviews** the drafted exercises, challenges and cues.
 8. **Postal address** for the footer of tip digest emails (required by CAN-SPAM; needed for v1.1).
 
