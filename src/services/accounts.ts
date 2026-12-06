@@ -1,5 +1,5 @@
 import type { User } from '@react-native-firebase/auth';
-import { doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
+import { doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from '@react-native-firebase/firestore';
 import { httpsCallable } from '@react-native-firebase/functions';
 
 import type { AgeBand } from '@/constants/policy';
@@ -18,6 +18,8 @@ export interface AccountChoice {
   birthDate: string;
   band: AgeBand;
   role: 'athlete' | 'parent';
+  /** The unticked "news and offers" checkbox on the sign-up screen. */
+  marketingOptIn?: boolean;
 }
 
 /** Teens are always teen accounts; adults choose athlete or parent. Under-13s never get an account. */
@@ -42,6 +44,7 @@ export function newUserFields(email: string, choice: AccountChoice) {
 export async function createAccount(user: User, choice: AccountChoice): Promise<void> {
   await setDoc(doc(db, paths.user(user.uid)), {
     ...newUserFields(user.email ?? '', choice),
+    marketingOptIn: { optedIn: choice.marketingOptIn === true, at: serverTimestamp(), source: 'signup' },
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -68,4 +71,12 @@ export async function deleteAccount(): Promise<void> {
   const call = httpsCallable<DeleteAccountRequest, DeleteAccountResponse>(functions, CALLABLES.deleteAccount);
   await call({});
   await signOut().catch(() => undefined); // The login is already gone; just clear local state.
+}
+
+/** Settings switch for OPS news and offers. Works offline; syncs when back online. */
+export async function setMarketingOptIn(uid: string, optedIn: boolean): Promise<void> {
+  await updateDoc(doc(db, paths.user(uid)), {
+    marketingOptIn: { optedIn, at: serverTimestamp(), source: 'settings' },
+    updatedAt: serverTimestamp(),
+  });
 }

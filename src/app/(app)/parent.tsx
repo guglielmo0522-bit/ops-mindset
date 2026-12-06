@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, DeleteAccountButton, ProfileCard, Screen, TeenRequests } from '@/components';
+import { AppText, Button, DeleteAccountButton, MarketingOptInSetting, ProfileCard, Screen, TeenRequests } from '@/components';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
@@ -74,6 +74,9 @@ export default function ParentHome() {
         ))}
       </View>
       <Button label="Enter a code" variant="outline" onPress={() => router.push('/approve-teen')} />
+
+      <AppText variant="h2">Email</AppText>
+      <MarketingOptInSetting />
     </Screen>
   );
 }

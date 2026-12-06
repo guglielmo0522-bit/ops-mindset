@@ -40,6 +40,9 @@ export const TEEN_LINK = {
   maxInvitesPerDay: 5,
 } as const;
 
+/** Marketing opt-in checkbox (unticked by default). Shown at sign-up and in Settings. */
+export const MARKETING_OPT_IN_LABEL = 'Email me news and offers from Optimal Performance Solutions';
+
 /** v1.0 is fully free. Pro gating is switched on in v1.1. */
 export const PRO_GATING_ENABLED = false;
 

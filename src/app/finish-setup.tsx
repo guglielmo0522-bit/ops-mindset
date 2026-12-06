@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { AppText, BirthDateForm, Button, Screen } from '@/components';
+import { AppText, BirthDateForm, Button, Checkbox, Screen } from '@/components';
+import { MARKETING_OPT_IN_LABEL } from '@/constants/policy';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
 import type { AgeBand } from '@/constants/policy';
@@ -13,6 +14,7 @@ export default function FinishSetup() {
   const { setSignUpIntent, signUpIntent, accountError } = useAuth();
   const [birth, setBirth] = useState<{ birthDate: string; band: AgeBand } | null>(null);
   const [blocked, setBlocked] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   if (blocked) {
     return (
@@ -43,11 +45,11 @@ export default function FinishSetup() {
     return (
       <Screen>
         <AppText variant="h1">Who’s training?</AppText>
-        <Button label="I’m the athlete" onPress={() => setSignUpIntent({ ...birth, role: 'athlete' })} />
+        <Button label="I’m the athlete" onPress={() => setSignUpIntent({ ...birth, role: 'athlete', marketingOptIn })} />
         <Button
           label="I’m a parent or guardian"
           variant="secondary"
-          onPress={() => setSignUpIntent({ ...birth, role: 'parent' })}
+          onPress={() => setSignUpIntent({ ...birth, role: 'parent', marketingOptIn })}
         />
       </Screen>
     );
@@ -57,10 +59,11 @@ export default function FinishSetup() {
     <Screen footer={<Button label="Sign out" variant="ghost" onPress={() => signOut()} />}>
       <AppText variant="h1">Finish setting up</AppText>
       <AppText color="textSecondary">When were you born? We use this to set up the right kind of account.</AppText>
+      <Checkbox label={MARKETING_OPT_IN_LABEL} checked={marketingOptIn} onChange={setMarketingOptIn} />
       <BirthDateForm
         onSubmit={(birthDate, band) => {
           if (band === 'child') setBlocked(true);
-          else if (band === 'teen') setSignUpIntent({ birthDate, band, role: 'athlete' });
+          else if (band === 'teen') setSignUpIntent({ birthDate, band, role: 'athlete', marketingOptIn });
           else setBirth({ birthDate, band });
         }}
       />
