@@ -204,10 +204,10 @@ Designed now so the data model and email setup are ready; built and switched on 
   - Never shown: children's names or birth dates, or any training data (journal, reflections, Bank entries).
   - **Export to CSV is owner only**, and every export is recorded in an audit log (who, when, how many rows).
   - Read through a Cloud Function (Admin SDK) that checks the role claim, so security rules keep `users/{uid}` readable only by its owner.
-  - **Distribution list download (owner only, added 2026-12-06):** a CSV of name-free contacts for OPS's email list (e.g. Mailchimp): email, account type, opt-in date. It includes **only accounts that opted in to OPS news** (see Marketing opt-in) and **only adults (parents and 18+)**; teens are left out. Each download is audit-logged. People who unsubscribe in the email tool must also be switched off in the app (re-export before each campaign, or sync later).
+  - **Distribution list download (owner only, added 2026-12-06):** a CSV of name-free contacts for OPS's email list (e.g. Mailchimp): email, account type, opt-in date. It includes **only accounts that opted in to OPS news** (see Marketing opt-in): parents, adults and teens (13–17). Under-13 athletes have no email and are never included. Each download is audit-logged. People who unsubscribe in the email tool must also be switched off in the app (re-export before each campaign, or sync later).
 
 ### Marketing opt-in (added 2026-12-06)
-- At sign-up (adults and parents only) and in Settings: an **unticked** checkbox "Email me news and offers from Optimal Performance Solutions", stored with the date and where it was given. Teens and under-13 profiles never see it.
+- At sign-up (parents, adults and teens) and in Settings: an **unticked** checkbox "Email me news and offers from Optimal Performance Solutions", stored with the date and where it was given. Under-13 profiles never see it. Teens opt in themselves (changed 2026-12-06 to include teens).
 - Turning it off in Settings removes the account from the next distribution list download.
 - Built in Phase 2 with sign-up, so early beta users can opt in; the download is built with the admin Users screen in Phase 4.
 
@@ -226,7 +226,7 @@ Designed now so the data model and email setup are ready; built and switched on 
 | birthDate | string? "YYYY-MM-DD" | Teens and adults (not stored for parents unless they add an athlete profile) |
 | linkedParentUid | string? | Teen only |
 | linkStatus | `'none' \| 'pending' \| 'approved'` | Teen only; the app is locked until `approved` |
-| marketingOptIn | map? | `{ optedIn: boolean, at: timestamp, source: 'signup' \| 'settings' }`. Parents and adults only. Controls inclusion in the owner's distribution list download. |
+| marketingOptIn | map? | `{ optedIn: boolean, at: timestamp, source: 'signup' \| 'settings' }`. Parents, adults and teens. Controls inclusion in the owner's distribution list download. |
 | emailDigest | map? | `{ frequency: 'off' \| 'daily' \| 'weekly' \| 'monthly', sendTime: "HH:mm", timeZone: string, sentTipIds: string[], lastSentAt?: timestamp }`. The user edits frequency and send time; the server writes the rest. |
 | createdAt | timestamp | |
 
@@ -367,7 +367,7 @@ ops-mindset/
 - Onboarding and the Mental Game Commitment; Home dashboard
 - Reminders engine (local notifications)
 - Account and profile deletion; data export
-- Marketing opt-in checkbox at sign-up (adults and parents) and in Settings
+- Marketing opt-in checkbox at sign-up (parents, adults and teens) and in Settings
 - Roles: athlete, parent, admin, owner (custom claims; bootstrap the owner account)
 - Firestore security rules with emulator tests; offline persistence verified
 
@@ -422,7 +422,7 @@ ops-mindset/
   - Progress summary: the owner, plus a linked teen's `parentUid`, can read.
   - Tips: admins only.
   - User list: admins and owner only, through a Cloud Function; no child names, birth dates or training data. CSV export is owner only and logged.
-- **Distribution list (marketing email):** only adults who ticked the opt-in, never teens or children. Every campaign email must include an unsubscribe link, OPS's identity and postal address (CAN-SPAM). The email tool (e.g. Mailchimp) is a third party that receives personal data, so the privacy policy and the store privacy labels must say emails are used for marketing and shared with an email service provider. Parent emails used for "email plus" consent are covered by legal review, because COPPA limits other uses of contact details collected for consent.
+- **Distribution list (marketing email):** only accounts that ticked the opt-in, including teens 13–17; never under-13 athletes. Campaigns sent to teens must suit a teen audience (no adult products, no pressure to buy). Every campaign email must include an unsubscribe link, OPS's identity and postal address (CAN-SPAM). The email tool (e.g. Mailchimp) is a third party that receives personal data, so the privacy policy and the store privacy labels must say emails are used for marketing and shared with an email service provider. Parent emails used for "email plus" consent are covered by legal review, because COPPA limits other uses of contact details collected for consent.
   - Consents and links: written by functions only.
   - Book text: no client access.
   - Every rule is covered by emulator tests.
@@ -451,7 +451,7 @@ ops-mindset/
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`). Plan for Resend's paid tier when tip digests launch with OPS Pro (v1.1).
-6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support, and that opted-in emails are used for OPS marketing through an email service provider. Confirm the marketing opt-in and distribution list approach.
+6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support, and that opted-in emails are used for OPS marketing through an email service provider. Confirm the marketing opt-in and distribution list approach, including marketing email to opted-in teens (13–17) and any state minor-privacy laws.
 7. **Alex reviews** the drafted exercises, challenges and cues.
 8. **Postal address** for the footer of tip digest emails (required by CAN-SPAM; needed for v1.1).
 
