@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Screen } from '@/components';
+import { AppText, Button, DeleteAccountButton, Screen } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
 import { watchOwnedAthletes } from '@/services/family';
@@ -13,7 +13,14 @@ import type { AthleteDoc, WithId } from '@/types';
 export default function Home() {
   const { user, account, adminRole } = useAuth();
   return (
-    <Screen footer={<Button label="Sign out" variant="outline" onPress={() => signOut()} />}>
+    <Screen
+      footer={
+        <>
+          <Button label="Sign out" variant="outline" onPress={() => signOut()} />
+          <DeleteAccountButton isParent={account?.accountType === 'parent'} />
+        </>
+      }
+    >
       <AppText variant="h1">You’re signed in</AppText>
       <AppText color="textSecondary">{user?.email}</AppText>
       <AppText variant="bodySmall" color="textMuted">

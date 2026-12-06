@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { AppText, Button, Screen } from '@/components';
+import { AppText, Button, DeleteAccountButton, Screen } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { resendVerificationEmail, signOut } from '@/services/auth';
 import { authErrorMessage } from '@/utils/authErrors';
@@ -44,6 +44,7 @@ export default function VerifyEmail() {
           <Button label="I’ve verified my email" onPress={check} loading={busy === 'check'} />
           <Button label="Resend email" variant="outline" onPress={resend} loading={busy === 'resend'} />
           <Button label="Use a different account" variant="ghost" onPress={() => signOut()} />
+          <DeleteAccountButton />
         </>
       }
     >

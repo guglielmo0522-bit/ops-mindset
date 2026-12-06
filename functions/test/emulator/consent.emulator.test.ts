@@ -151,3 +151,35 @@ it('only lets the owning parent withdraw consent', async () => {
   expect(await errorCode(withdraw()({ athleteId: data.athleteId }))).toBe('functions/not-found');
   expect(await adminList('athletes')).toHaveLength(1);
 });
+
+it('deletes a parent account with its child profiles, training data and login', async () => {
+  const parent = await signInVerified('parent@example.com');
+  await createAccount(parent.uid, 'parent@example.com', 'parent');
+  const { data } = await addChild()(child);
+  await setDoc(doc(db, 'athletes', data.athleteId, 'goals', 'g1'), { goalText: 'Next play', createdAt: serverTimestamp() });
+
+  const res = await httpsCallable<Record<string, never>, { deletedAthletes: number }>(fns, 'deleteAccount')({});
+  expect(res.data.deletedAthletes).toBe(1);
+
+  expect(await adminList('athletes')).toHaveLength(0);
+  expect(await adminList(`athletes/${data.athleteId}/goals`)).toHaveLength(0);
+  expect(await adminList('users')).toHaveLength(0);
+  const [consent] = await adminList('consents');
+  expect(consent.fields.followUpStatus.stringValue).toBe('cancelled');
+  expect(consent.fields.revokedAt).toBeDefined();
+  expect(consent.fields.parentEmail).toBeUndefined();
+
+  // The login is gone.
+  const users = await fetch(`http://${host}:9099/identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:query`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: '{}',
+  }).then((r) => r.json() as Promise<{ recordsCount?: string }>);
+  expect(Number(users.recordsCount ?? 0)).toBe(0);
+});
+
+it('lets an unverified user delete their account', async () => {
+  await createUserWithEmailAndPassword(auth, 'new@example.com', 'secret123');
+  const res = await httpsCallable<Record<string, never>, { deletedAthletes: number }>(fns, 'deleteAccount')({});
+  expect(res.data.deletedAthletes).toBe(0);
+});

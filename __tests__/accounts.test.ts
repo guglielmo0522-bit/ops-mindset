@@ -1,5 +1,7 @@
 jest.mock('@/lib/firebase', () => ({ db: {} }));
 jest.mock('@react-native-firebase/firestore', () => ({}));
+jest.mock('@react-native-firebase/functions', () => ({}));
+jest.mock('@/services/auth', () => ({ signOut: jest.fn() }));
 
 import { accountTypeFor, newUserFields } from '@/services/accounts';
 

@@ -1,9 +1,18 @@
 import type { User } from '@react-native-firebase/auth';
 import { doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
+import { httpsCallable } from '@react-native-firebase/functions';
 
 import type { AgeBand } from '@/constants/policy';
-import { db } from '@/lib/firebase';
-import { paths, type AccountType, type UserDoc } from '@/types';
+import { db, functions } from '@/lib/firebase';
+import { signOut } from '@/services/auth';
+import {
+  CALLABLES,
+  paths,
+  type AccountType,
+  type DeleteAccountRequest,
+  type DeleteAccountResponse,
+  type UserDoc,
+} from '@/types';
 
 export interface AccountChoice {
   birthDate: string;
@@ -52,4 +61,11 @@ export function watchAccount(uid: string, onChange: (account: UserDoc | null) =>
     },
     onError,
   );
+}
+
+/** Deletes the login and all data (server side), then signs out on this device. Needs a connection. */
+export async function deleteAccount(): Promise<void> {
+  const call = httpsCallable<DeleteAccountRequest, DeleteAccountResponse>(functions, CALLABLES.deleteAccount);
+  await call({});
+  await signOut().catch(() => undefined); // The login is already gone; just clear local state.
 }

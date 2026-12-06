@@ -4,6 +4,7 @@ import type { LocalDate } from './common';
 export const CALLABLES = {
   addChildProfile: 'addChildProfile',
   withdrawChildConsent: 'withdrawChildConsent',
+  deleteAccount: 'deleteAccount',
 } as const;
 
 /** A verified parent adds an under-13 athlete and gives "email plus" consent in one step. */
@@ -29,6 +30,13 @@ export interface WithdrawChildConsentRequest {
 
 export interface WithdrawChildConsentResponse {
   deleted: true;
+}
+
+/** Deletes the caller's login and all their data, including any under-13 profiles they manage. */
+export type DeleteAccountRequest = Record<string, never>;
+
+export interface DeleteAccountResponse {
+  deletedAthletes: number;
 }
 
 /** Limits shared by the app form and the server check. */

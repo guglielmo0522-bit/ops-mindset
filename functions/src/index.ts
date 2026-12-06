@@ -14,6 +14,7 @@ setGlobalOptions({
   maxInstances: 10,
 });
 
+export { deleteAccount } from './account/index.js';
 export { addChildProfile, sendConsentFollowUps, withdrawChildConsent } from './consent/index.js';
 
-// Still to come: teen links, roles (owner/admin), account deletion and data export, tip drafting (OpenAI).
+// Still to come: teen links, roles (owner/admin), data export, tip drafting (OpenAI).
