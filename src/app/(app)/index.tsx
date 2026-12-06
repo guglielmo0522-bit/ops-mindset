@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -48,23 +48,21 @@ function ParentAthletes({ uid }: { uid: string }) {
         <AppText color="textSecondary">Add your first athlete to get started.</AppText>
       ) : null}
       {athletes?.map((a) => (
-        <Link key={a.id} href={{ pathname: '/athlete/[athleteId]', params: { athleteId: a.id } }} asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${a.displayName}, ${a.sport}`}
-            style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md, padding: spacing.lg }]}
-          >
-            <AppText variant="h3">{a.displayName}</AppText>
-            <AppText variant="bodySmall" color="textSecondary">
-              {a.sport}
-              {a.kind === 'child' ? ' · under 13' : ''}
-            </AppText>
-          </Pressable>
-        </Link>
+        <Pressable
+          key={a.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${a.displayName}, ${a.sport}`}
+          onPress={() => router.push({ pathname: '/athlete/[athleteId]', params: { athleteId: a.id } })}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md, padding: spacing.lg }]}
+        >
+          <AppText variant="h3">{a.displayName}</AppText>
+          <AppText variant="bodySmall" color="textSecondary">
+            {a.sport}
+            {a.kind === 'child' ? ' · under 13' : ''}
+          </AppText>
+        </Pressable>
       ))}
-      <Link href="/add-child" asChild>
-        <Button label="Add an athlete under 13" variant="secondary" />
-      </Link>
+      <Button label="Add an athlete under 13" variant="secondary" onPress={() => router.push('/add-child')} />
     </View>
   );
 }
