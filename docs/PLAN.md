@@ -11,7 +11,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 - **Platforms:** iPhone, iPad, Android phones, Android tablets. **No web app.**
 - **Backend:** Firebase Auth (email and Google everywhere; Apple on iOS/iPadOS), Cloud Firestore (offline persistence on disk), Cloud Functions (TypeScript), Cloud Storage (private book source; audio in v1.1), App Check, Crashlytics (no user identifiers)
 - **Reminders:** `expo-notifications` **local scheduled notifications** (no server push, no push tokens)
-- **Email:** Firebase "Trigger Email" extension + Resend (SMTP) for parental-consent and teen-link emails, plus (v1.1 Pro) opt-in tip digest emails (daily, weekly or monthly) sent by a scheduled Cloud Function
+- **Email:** Firebase "Trigger Email" extension + Resend (SMTP) for parental-consent and teen-link emails only. The app has no email opt-in or opt-out and sends no newsletters or tip emails (decided 2026-12-06).
 - **AI (admin only):** OpenAI API, called only from a Cloud Function, for drafting tips from the book
 - **Device lock:** `expo-local-authentication` (Face ID / Touch ID / passcode) for profile switching and the parent area
 - **Payments:** none in v1.0. RevenueCat added in v1.1 (OPS Pro); club codes in v2.0.
@@ -42,7 +42,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 8 | v1.0 is free with no in-app purchases. The code includes a `isPro()` entitlement check (always true in v1.0) so Pro gating in v1.1 is a configuration change, not a refactor. |
 | 9 | Collect the full date of birth (day, month, year) so age changes happen on the actual birthday. (Changed 2026-12-05 from month and year only.) |
 | 10 | Sign-in methods at launch: email + Apple + Google on iPhone and iPad; email + Google on Android. Apple sign-in on Android (web-based, needs an Apple Services ID) is deferred until users ask for it. |
-| 11 | **Tip digest emails** (added 2026-12-06): registered accounts can subscribe in the app to an email of approved tips, daily, weekly or monthly, or unsubscribe. Each email links to https://optimalperformancesolutions.com. Sent to the account's email only: parents, teens and adults, never to an under-13 athlete (they have no email). Off until the user subscribes. **Changed 2026-12-06: tips are a paid (OPS Pro, v1.1) feature in both places, in the app and by email; v1.0 shows no tips to users.** |
+| 11 | **No email subscriptions** (2026-12-06): the app does not ask users to opt in or out of emails and sends no tip or marketing emails. OPS reaches users through in-app admin messages. Tips are an OPS Pro (v1.1) feature **in the app only**. Tip digest emails and the email distribution list are on hold. |
 
 ---
 
@@ -57,7 +57,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
                 │
  ┌──────────── Firebase ────────────────────────────────────────────┐
  │ Auth · Firestore · Functions · Storage (private book text)       │
- │ Trigger Email extension → Resend (consent, link; digests in v1.1)│
+ │ Trigger Email extension → Resend (consent + link emails)         │
  │ Functions → OpenAI API (admin tip drafts only, book text only)   │
  └──────────────────────────────────────────────────────────────────┘
 ```
@@ -73,7 +73,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 |---------|-----|
 | Firebase | Login, offline-capable database, server code, private file storage, crash reports |
 | Expo EAS | Cloud builds and store submission for iOS and Android |
-| Resend (via Firebase Trigger Email) | Sends the consent and follow-up emails required for "email plus", teen-link invites, and the tip digest emails from v1.1 |
+| Resend (via Firebase Trigger Email) | Sends the consent and follow-up emails required for "email plus", plus teen-link invites |
 | OpenAI | Drafts tips from the book on the admin side |
 | Google Fonts (Oswald, Barlow) | Brand fonts, bundled into the app (no network fetch) |
 
@@ -181,14 +181,6 @@ Defined once in `src/theme/` and used by every component.
 - Each athlete has a `summary/progress` document, the **only** athlete data a teen's parent can read
 
 
-### M. Tip digest emails (subscription) — **v1.1, OPS Pro only**
-Designed now so the data model and email setup are ready; built and switched on with Pro, together with in-app daily tips.
-- **Settings → Email tips:** Daily, Weekly, Monthly or Off (default Off), plus preferred send time; available to Pro subscribers (parents, teens and adults). If Pro lapses, digests stop. Parents receive it for their own account; under-13 athletes never get email.
-- **Content:** approved tips from the admin library (never drafts), the user's due reminders as a short "this week" list, and a link to https://optimalperformancesolutions.com. Daily = 1 tip, weekly = 5, monthly = a topic round-up. No athlete journal data in emails.
-- **Sending:** a scheduled Cloud Function runs hourly, picks subscribers whose local send time has arrived (stored time zone), chooses tips the user hasn't received yet (`sentTipIds`), and queues the email for Resend. Repeats start only when the library is used up.
-- **Unsubscribe:** every email has a one-click unsubscribe link (signed token, works without signing in) and a `List-Unsubscribe` header; it sets the frequency to Off. Unsubscribing from tips never stops consent or account emails.
-- **Prerequisite:** enough approved tips before Pro launches (about 365 for a year of daily tips without repeats). The admin tip library is built during v1.0 for this.
-- **Data:** `users/{uid}.emailDigest`
 ### Parent area
 - Manage under-13 profiles (full view), approve and view linked teens (progress only)
 - Consent status, withdraw consent, export data (JSON emailed or shared from the device), delete a profile or the whole account
@@ -199,7 +191,7 @@ Designed now so the data model and email setup are ready; built and switched on 
 - **Review queue:** filter by topic and status; approve one, selected or all; edit, reject, re-tag; write tips by hand
 - **Library view:** approved count, how many remain before repeats, topic balance
 - **Change history:** who approved, edited or rejected each tip, and when
-- Tips are **not shown to users in v1.0**, in the app or by email. The library is built up ahead of Pro (v1.1), when in-app daily tips and tip digest emails (feature M) launch together.
+- Tips are **not shown to users in v1.0**. The library is built up ahead of Pro (v1.1), when daily tips appear in the app.
 - **Users (added 2026-12-06):** owner and admins see a searchable list of registered accounts: email, account type (parent, teen, adult), sign-up date, email verified, last active, teen link status, and the number of under-13 profiles under a parent. Totals by account type and new sign-ups this week.
   - Never shown: children's names or birth dates, or any training data (journal, reflections, Bank entries).
   - **Export to CSV is owner only**, and every export is recorded in an audit log (who, when, how many rows).
@@ -228,7 +220,6 @@ One-way messages from OPS to app users, written in the admin screen and shown in
 | birthDate | string? "YYYY-MM-DD" | Teens and adults (not stored for parents unless they add an athlete profile) |
 | linkedParentUid | string? | Teen only |
 | linkStatus | `'none' \| 'pending' \| 'approved'` | Teen only; the app is locked until `approved` |
-| emailDigest | map? | `{ frequency: 'off' \| 'daily' \| 'weekly' \| 'monthly', sendTime: "HH:mm", timeZone: string, sentTipIds: string[], lastSentAt?: timestamp }`. The user edits frequency and send time; the server writes the rest. |
 | createdAt | timestamp | |
 
 ### athletes/{athleteId}
@@ -409,10 +400,11 @@ ops-mindset/
 - Decide whether an adult athlete account can later add children (today only parent accounts can; account type is fixed at sign-up)
 
 ### On hold (decided 2026-12-06)
+- **Tip digest emails:** subscribe to approved tips by email (daily, weekly or monthly) with one-click unsubscribe, for Pro subscribers. Needs Resend's paid tier, OPS's postal address in every email (CAN-SPAM), and an opt-in setting in the app.
 - **Email distribution list:** a marketing opt-in at sign-up and in settings, an owner download of opted-in users (parents, adults and teens), and an automatic sync with Alex's email software (tags such as `OPS Mindset app`, unsubscribes synced both ways). Paused in favor of in-app admin messages. If revived: confirm Alex's email tool and API access, and get legal review for marketing email to teens and to parents whose email was used for consent.
 
 ### After v1.0 (from the PDF)
-- **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, daily tips in the app and by email (tip digest emails, feature M), 3–5 visualization tracks, advanced analytics
+- **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, in-app daily tips, 3–5 visualization tracks, advanced analytics
 - **v1.2:** AI Performance Coach with safety guardrails
 - **v1.3:** personalized tips, more audio, video lessons, content admin
 - **v2.0:** club licenses and coach view
@@ -424,7 +416,7 @@ ops-mindset/
 |---------|---------|-----------|-----------|
 | Firebase (Blaze plan, needed for Functions) | Auth, Firestore, Functions, Storage, Crashlytics | Firestore 50K reads / 20K writes per day; Functions 2M calls/month; Storage 5 GB | ~$0 through beta and early launch |
 | Expo EAS | Builds and submission | Free plan with limited monthly builds | $0 (Starter $19/month only if faster builds are needed) |
-| Resend | Consent, link and tip digest emails | 3,000/month, 100/day | $0 for v1.0; **Pro, about $20/month for 50,000 emails**, once tip digests launch with OPS Pro in v1.1 (daily digests pass 100/day at about 100 subscribers). Check whether digests count as Resend "marketing" email, which is priced separately. |
+| Resend | Consent and link emails | 3,000/month, 100/day | $0 |
 | OpenAI API | Admin tip drafting | Pay per use | A few dollars per few hundred tips |
 | Apple Developer Program | iOS publishing | — | $99/year (owner already has an account) |
 | Google Play Console | Android publishing | — | $25 one time |
@@ -455,7 +447,6 @@ ops-mindset/
   - **Apple:** general-audience listing with child protections; age ratings match in both stores; in-app account deletion.
   - **Texas age-assurance law:** use Apple's Declared Age Range API on iOS. Verify Google's equivalent at launch.
 - **Secrets:** the OpenAI key and Resend SMTP credentials live in Firebase Secret Manager. Firebase client config is public by design. `.env` and `private/` are git-ignored. App Check blocks requests that don't come from the genuine app.
-- **Digest emails (CAN-SPAM, v1.1):** opt-in only; every email has a working one-click unsubscribe honored immediately, the sender's identity, and OPS's physical postal address. No digest emails to under-13 athletes.
 - **AI:** admin-side only, receives book text only, output is always reviewed before athletes could see it (v1.1+).
 - **Content safety:** educational disclaimer in onboarding and in the consent flow. A crisis-resources screen (988) is reachable from settings.
 - **Crashlytics:** no user IDs, emails or names attached.
@@ -467,10 +458,9 @@ ops-mindset/
 2. **Apple Developer account:** confirm it's enrolled as the organization, so "Optimal Performance Solutions" shows as the seller.
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
-5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`). Plan for Resend's paid tier when tip digests launch with OPS Pro (v1.1).
+5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
 6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support.
 7. **Alex reviews** the drafted exercises, challenges and cues.
-8. **Postal address** for the footer of tip digest emails (required by CAN-SPAM; needed for v1.1).
 
 ---
 

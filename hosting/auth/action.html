@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>OPS Mindset</title>
+  <!--
+    Custom handler for Firebase Auth email links (verify email, reset password).
+    Set as the "action URL" in Firebase console → Authentication → Templates.
+    Firebase's default handler needs the API key in the link, which this project's links lack;
+    this page reads the key from Hosting's /__/firebase/init.json instead.
+  -->
+  <style>
+    :root { --navy: #0F172A; --orange: #F7901E; --slate: #8893A8; --error: #D64545; --success: #2E9E5B; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--navy);
+           color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { width: 100%; max-width: 420px; }
+    .brand { font-size: 1.1rem; letter-spacing: 0.08em; font-weight: 700; margin-bottom: 24px; }
+    .brand span { color: var(--orange); }
+    h1 { font-size: 1.6rem; margin: 0 0 12px; }
+    p { color: #CBD5E1; line-height: 1.5; margin: 0 0 16px; }
+    label { display: block; color: var(--slate); font-size: 0.9rem; margin: 16px 0 6px; }
+    input { width: 100%; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #334155;
+            background: #011627; color: #fff; font-size: 17px; }
+    button { width: 100%; min-height: 48px; margin-top: 20px; border: 0; border-radius: 10px; background: var(--orange);
+             color: var(--navy); font-size: 1rem; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    .error { color: #FCA5A5; }
+    .ok { color: #86EFAC; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">OPS <span>Mindset</span></div>
+    <div id="view" aria-live="polite"><h1>One moment…</h1></div>
+  </main>
+  <script>
+    (function () {
+      var view = document.getElementById('view');
+      var params = new URLSearchParams(location.search);
+      var mode = params.get('mode');
+      var oobCode = params.get('oobCode');
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function show(title, text, cls) {
+        view.innerHTML = '<h1>' + esc(title) + '</h1><p class="' + (cls || '') + '">' + esc(text) + '</p>';
+      }
+      function friendly(code) {
+        if (code === 'EXPIRED_OOB_CODE' || code === 'INVALID_OOB_CODE') {
+          return 'This link has expired or was already used. In the app, tap “Resend email” (or “Forgot password”) for a new one, and use only the newest email.';
+        }
+        if (code && code.indexOf('WEAK_PASSWORD') === 0) return 'Choose a stronger password.';
+        if (code === 'USER_DISABLED') return 'This account is disabled. Contact support.';
+        return 'Something went wrong. Please try the link again.';
+      }
+
+      var apiKeyPromise = fetch('/__/firebase/init.json').then(function (r) { return r.json(); }).then(function (c) { return c.apiKey; });
+
+      function call(endpoint, body) {
+        return apiKeyPromise.then(function (key) {
+          return fetch('https://identitytoolkit.googleapis.com/v1/' + endpoint + '?key=' + encodeURIComponent(key), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+        }).then(function (r) {
+          return r.json().then(function (j) {
+            if (!r.ok) throw new Error((j.error && j.error.message) || 'UNKNOWN');
+            return j;
+          });
+        });
+      }
+
+      if (!oobCode) {
+        show('Link not recognized', 'Open the link from your OPS Mindset email again.', 'error');
+        return;
+      }
+
+      if (mode === 'verifyEmail' || mode === 'recoverEmail') {
+        call('accounts:update', { oobCode: oobCode })
+          .then(function () {
+            if (mode === 'verifyEmail') {
+              show('Your email is verified', 'Go back to OPS Mindset and tap “I’ve verified my email”.', 'ok');
+            } else {
+              show('Your email was restored', 'Your account email is back to what it was. If you didn’t ask for the change, reset your password.', 'ok');
+            }
+          })
+          .catch(function (e) { show('That didn’t work', friendly(e.message), 'error'); });
+        return;
+      }
+
+      if (mode === 'resetPassword') {
+        call('accounts:resetPassword', { oobCode: oobCode })
+          .then(function (info) {
+            view.innerHTML =
+              '<h1>Choose a new password</h1><p>For ' + esc(info.email || 'your account') + '</p>' +
+              '<form id="f"><label for="pw">New password</label>' +
+              '<input id="pw" type="password" autocomplete="new-password" required>' +
+              '<p style="color:var(--slate);font-size:0.85rem;margin-top:6px">At least 8 characters, with a letter and a number.</p>' +
+              '<p id="msg" class="error"></p><button id="b" type="submit">Save password</button></form>';
+            document.getElementById('f').addEventListener('submit', function (ev) {
+              ev.preventDefault();
+              var pw = document.getElementById('pw').value;
+              var msg = document.getElementById('msg');
+              if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) {
+                msg.textContent = 'Use at least 8 characters, with a letter and a number.';
+                return;
+              }
+              document.getElementById('b').disabled = true;
+              call('accounts:resetPassword', { oobCode: oobCode, newPassword: pw })
+                .then(function () { show('Password saved', 'Go back to OPS Mindset and sign in with your new password.', 'ok'); })
+                .catch(function (e) { document.getElementById('b').disabled = false; msg.textContent = friendly(e.message); });
+            });
+          })
+          .catch(function (e) { show('That didn’t work', friendly(e.message), 'error'); });
+        return;
+      }
+
+      show('Link not recognized', 'Open the link from your OPS Mindset email again.', 'error');
+    })();
+  </script>
+</body>
+</html>
