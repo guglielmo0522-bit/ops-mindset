@@ -204,13 +204,15 @@ Designed now so the data model and email setup are ready; built and switched on 
   - Never shown: children's names or birth dates, or any training data (journal, reflections, Bank entries).
   - **Export to CSV is owner only**, and every export is recorded in an audit log (who, when, how many rows).
   - Read through a Cloud Function (Admin SDK) that checks the role claim, so security rules keep `users/{uid}` readable only by its owner.
-  - **Distribution list download (owner only, added 2026-12-06):** a CSV of name-free contacts for OPS's email list (e.g. Mailchimp): email, account type, opt-in date. It includes **only accounts that opted in to OPS news** (see Marketing opt-in): parents, adults and teens (13–17). Under-13 athletes have no email and are never included. Each download is audit-logged. People who unsubscribe in the email tool must also be switched off in the app (re-export before each campaign, or sync later).
 
-### Marketing opt-in (added 2026-12-06)
-- At sign-up (parents, adults and teens) and in Settings: an **unticked** checkbox "Email me news and offers from Optimal Performance Solutions", stored with the date and where it was given. Under-13 profiles never see it. Teens opt in themselves (changed 2026-12-06 to include teens).
-- Turning it off in Settings removes the account from the next distribution list download.
-- Built in Phase 2 with sign-up, so early beta users can opt in; the download is built with the admin Users screen in Phase 4.
-
+### Admin messages (in-app notifications, added 2026-12-06)
+One-way messages from OPS to app users, written in the admin screen and shown inside the app. Replaces email marketing for v1.0.
+- **Compose (owner and admins):** title (up to 60 characters), message (up to 500), optional link to a page on https://optimalperformancesolutions.com, audience (everyone, parents, teens, adults), optional start and end dates. Save as draft, preview, then send.
+- **What users see:** a **Messages** inbox with an unread badge, and a banner on the next app open for new messages. Parents see messages in the parent area. Under-13 athlete profiles never see admin messages.
+- **Delivery:** in the app only, when it is opened (no push notifications in v1.0, matching the local-only notifications decision). Push to the lock screen can be added later; it needs push tokens and an Apple push key.
+- **Manage:** list of sent messages with audience, dates and sender; edit, end early or delete. Every send is recorded in `adminAuditLog`.
+- **Content rules:** no advertising aimed at children; messages that reach teens must suit a teen audience. No replies in v1.0.
+- **Data:** `announcements/{id}`; each user's last-read time on `users/{uid}`.
 ### Account deletion (store requirement)
 - In-app deletion for athletes (adult or teen) and parents (removes all profiles). A Cloud Function deletes the Auth user and all Firestore data recursively.
 
@@ -226,7 +228,6 @@ Designed now so the data model and email setup are ready; built and switched on 
 | birthDate | string? "YYYY-MM-DD" | Teens and adults (not stored for parents unless they add an athlete profile) |
 | linkedParentUid | string? | Teen only |
 | linkStatus | `'none' \| 'pending' \| 'approved'` | Teen only; the app is locked until `approved` |
-| marketingOptIn | map? | `{ optedIn: boolean, at: timestamp, source: 'signup' \| 'settings' }`. Parents, adults and teens. Controls inclusion in the owner's distribution list download. |
 | emailDigest | map? | `{ frequency: 'off' \| 'daily' \| 'weekly' \| 'monthly', sendTime: "HH:mm", timeZone: string, sentTipIds: string[], lastSentAt?: timestamp }`. The user edits frequency and send time; the server writes the rest. |
 | createdAt | timestamp | |
 
@@ -277,6 +278,19 @@ One per athlete (child profile, teen or adult). All training data lives under it
 | createdBy, approvedBy | string | uid |
 | createdAt, approvedAt | timestamp | |
 | history | action (`created/edited/approved/rejected/retagged`), byUid, at, before/after | |
+
+### announcements/{announcementId}
+| Field | Type | Description |
+|-------|------|-------------|
+| title, body | string | Up to 60 and 500 characters |
+| link | string? | A page on optimalperformancesolutions.com |
+| audience | `('parent' \| 'teen' \| 'adult')[]` | Account types that see it |
+| status | `'draft' \| 'sent' \| 'ended'` | Only `sent` messages inside their dates are shown |
+| startsAt, endsAt | timestamp? | Optional display window |
+| createdBy, sentBy | string | uid |
+| createdAt, sentAt | timestamp | |
+
+Readable by signed-in users whose account type is in `audience` and only when `sent`; written by admins. `users/{uid}.messagesReadAt` (timestamp) drives the unread badge.
 
 ### adminAuditLog/{eventId}
 Written only by Cloud Functions; readable by the owner. Records sensitive admin actions such as user-list exports: `action`, `byUid`, `at`, `rowCount`.
@@ -367,7 +381,6 @@ ops-mindset/
 - Onboarding and the Mental Game Commitment; Home dashboard
 - Reminders engine (local notifications)
 - Account and profile deletion; data export
-- Marketing opt-in checkbox at sign-up (parents, adults and teens) and in Settings
 - Roles: athlete, parent, admin, owner (custom claims; bootstrap the owner account)
 - Firestore security rules with emulator tests; offline persistence verified
 
@@ -380,7 +393,8 @@ ops-mindset/
 ### Phase 4: Content, admin screen and polish (Weeks 11–12)
 - Commitment challenges; progress tracking
 - Admin screen: roles, OpenAI draft generation, review queue, edit, reject, re-tag, hand-written tips, library view, history
-- Admin Users screen: account list and totals; owner-only CSV export and opted-in distribution list download, both audit-logged
+- Admin Users screen: account list and totals; owner-only CSV export, audit-logged
+- Admin messages: compose, audience, schedule, Messages inbox with unread badge
 - Generate the first batch of drafts; refine tablet layouts
 
 ### Phase 5: Testing and launch (Weeks 13–16)
@@ -393,6 +407,9 @@ ops-mindset/
   - Send Firebase Auth emails (verification, password reset) from the OPS domain, not `firebaseapp.com`: AOL and Yahoo drop the default sender
   - Set a functions container-image cleanup policy (`firebase functions:artifacts:setpolicy`)
 - Decide whether an adult athlete account can later add children (today only parent accounts can; account type is fixed at sign-up)
+
+### On hold (decided 2026-12-06)
+- **Email distribution list:** a marketing opt-in at sign-up and in settings, an owner download of opted-in users (parents, adults and teens), and an automatic sync with Alex's email software (tags such as `OPS Mindset app`, unsubscribes synced both ways). Paused in favor of in-app admin messages. If revived: confirm Alex's email tool and API access, and get legal review for marketing email to teens and to parents whose email was used for consent.
 
 ### After v1.0 (from the PDF)
 - **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, daily tips in the app and by email (tip digest emails, feature M), 3–5 visualization tracks, advanced analytics
@@ -422,7 +439,7 @@ ops-mindset/
   - Progress summary: the owner, plus a linked teen's `parentUid`, can read.
   - Tips: admins only.
   - User list: admins and owner only, through a Cloud Function; no child names, birth dates or training data. CSV export is owner only and logged.
-- **Distribution list (marketing email):** only accounts that ticked the opt-in, including teens 13–17; never under-13 athletes. Campaigns sent to teens must suit a teen audience (no adult products, no pressure to buy). Every campaign email must include an unsubscribe link, OPS's identity and postal address (CAN-SPAM). The email tool (e.g. Mailchimp) is a third party that receives personal data, so the privacy policy and the store privacy labels must say emails are used for marketing and shared with an email service provider. Parent emails used for "email plus" consent are covered by legal review, because COPPA limits other uses of contact details collected for consent.
+- **Admin messages:** shown only to the chosen account types; never to under-13 profiles; no advertising aimed at children.
   - Consents and links: written by functions only.
   - Book text: no client access.
   - Every rule is covered by emulator tests.
@@ -451,7 +468,7 @@ ops-mindset/
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`). Plan for Resend's paid tier when tip digests launch with OPS Pro (v1.1).
-6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support, and that opted-in emails are used for OPS marketing through an email service provider. Confirm the marketing opt-in and distribution list approach, including marketing email to opted-in teens (13–17) and any state minor-privacy laws.
+6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support.
 7. **Alex reviews** the drafted exercises, challenges and cues.
 8. **Postal address** for the footer of tip digest emails (required by CAN-SPAM; needed for v1.1).
 
