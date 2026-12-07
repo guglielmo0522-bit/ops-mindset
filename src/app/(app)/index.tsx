@@ -1,4 +1,4 @@
-import { AppText, Button, DeleteAccountButton, MarketingOptInSetting, Screen } from '@/components';
+import { AppText, Button, DeleteAccountButton, Screen } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
 
@@ -25,8 +25,6 @@ export default function Home() {
           Role: {adminRole}
         </AppText>
       ) : null}
-      <AppText variant="h2">Email</AppText>
-      <MarketingOptInSetting />
     </Screen>
   );
 }

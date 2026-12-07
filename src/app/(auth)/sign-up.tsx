@@ -1,15 +1,14 @@
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
 
-import { AppText, Button, Checkbox, Screen, SocialSignIn, TextField } from '@/components';
-import { MARKETING_OPT_IN_LABEL } from '@/constants/policy';
+import { AppText, Button, Screen, SocialSignIn, TextField } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { signUpWithEmail } from '@/services/auth';
 import { authErrorMessage } from '@/utils/authErrors';
 import { isValidEmail, passwordProblem } from '@/utils/validation';
 
 export default function SignUp() {
-  const { signUpIntent, setSignUpIntent } = useAuth();
+  const { signUpIntent } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -83,12 +82,6 @@ export default function SignUp() {
           {formError}
         </AppText>
       ) : null}
-      <Checkbox
-        label={MARKETING_OPT_IN_LABEL}
-        checked={signUpIntent.marketingOptIn === true}
-        onChange={(v) => setSignUpIntent({ ...signUpIntent, marketingOptIn: v })}
-        disabled={busy}
-      />
       <Button label="Create account" onPress={submit} loading={busy} />
       <SocialSignIn onError={setFormError} disabled={busy} />
     </Screen>

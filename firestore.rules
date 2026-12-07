@@ -38,20 +38,13 @@ service cloud.firestore {
     }
 
     // ---------- users/{uid} ----------
-    // Marketing consent: when it was given and where. Only opted-in accounts go on the distribution list.
-    function validMarketingOptIn(m, source) {
-      return m is map && m.keys().hasOnly(['optedIn', 'at', 'source']) && m.keys().hasAll(['optedIn', 'at', 'source'])
-        && m.optedIn is bool && m.at == request.time && m.source == source;
-    }
-
     function validNewUser(d) {
-      return d.keys().hasOnly(['email', 'accountType', 'birthDate', 'linkStatus', 'marketingOptIn', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['email', 'accountType', 'birthDate', 'linkStatus', 'createdAt', 'updatedAt'])
         && d.keys().hasAll(['email', 'accountType', 'linkStatus', 'createdAt', 'updatedAt'])
         && str(d.email, 254)
         && d.accountType in ['parent', 'teen', 'adult']
         && (d.accountType == 'teen' ? d.linkStatus == 'pending' : d.linkStatus == 'none')
         && (d.accountType == 'parent' ? (!('birthDate' in d) || isLocalDate(d.birthDate)) : isLocalDate(d.birthDate))
-        && (!('marketingOptIn' in d) || validMarketingOptIn(d.marketingOptIn, 'signup'))
         && stampedNow(d);
     }
 
@@ -59,11 +52,8 @@ service cloud.firestore {
       allow read: if signedIn() && uid() == userId;
       allow create: if signedIn() && uid() == userId && validNewUser(request.resource.data);
       // Account type, date of birth and link status are fixed; link changes go through Cloud Functions.
-      // The person can change only their marketing consent.
-      allow update: if signedIn() && uid() == userId && changedOnly(['updatedAt', 'marketingOptIn'])
-        && request.resource.data.updatedAt == request.time
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['marketingOptIn'])
-          || validMarketingOptIn(request.resource.data.marketingOptIn, 'settings'));
+      allow update: if signedIn() && uid() == userId && changedOnly(['updatedAt'])
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 

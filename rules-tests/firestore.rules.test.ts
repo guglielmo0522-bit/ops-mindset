@@ -123,32 +123,6 @@ describe('users', () => {
     await assertFails(updateDoc(doc(as('teen1'), 'users/teen1'), { linkStatus: 'approved', updatedAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(as('teen1'), 'users/teen1'), { updatedAt: serverTimestamp() }));
   });
-
-  it('records marketing consent at sign-up with the server time', async () => {
-    const optIn = (source: string, optedIn: unknown = true) => ({ optedIn, at: serverTimestamp(), source });
-    await assertSucceeds(
-      setDoc(doc(as('teen1'), 'users/teen1'), user('teen', { birthDate: '2011-06-01', marketingOptIn: optIn('signup') })),
-    );
-    await assertFails(setDoc(doc(as('p1'), 'users/p1'), user('parent', { marketingOptIn: optIn('settings') })));
-    await assertFails(setDoc(doc(as('p2'), 'users/p2'), user('parent', { marketingOptIn: optIn('signup', 'yes') })));
-    await assertFails(
-      setDoc(doc(as('p3'), 'users/p3'), user('parent', { marketingOptIn: { optedIn: true, at: now, source: 'signup' } })),
-    );
-  });
-
-  it('lets a person change only their marketing consent from settings', async () => {
-    await seed('users/adult1', { email: 'a@x.com', accountType: 'adult', birthDate: '1990-04-02', linkStatus: 'none', createdAt: now, updatedAt: now });
-    const ref = doc(as('adult1'), 'users/adult1');
-    const change = (m: Record<string, unknown>) => updateDoc(ref, { marketingOptIn: m, updatedAt: serverTimestamp() });
-    await assertSucceeds(change({ optedIn: true, at: serverTimestamp(), source: 'settings' }));
-    await assertSucceeds(change({ optedIn: false, at: serverTimestamp(), source: 'settings' }));
-    await assertFails(change({ optedIn: true, at: serverTimestamp(), source: 'signup' }));
-    await assertFails(change({ optedIn: true, at: serverTimestamp(), source: 'settings', extra: 1 }));
-    await assertFails(
-      updateDoc(ref, { marketingOptIn: { optedIn: true, at: serverTimestamp(), source: 'settings' }, accountType: 'parent', updatedAt: serverTimestamp() }),
-    );
-    await assertFails(updateDoc(doc(as('mallory'), 'users/adult1'), { marketingOptIn: { optedIn: true, at: serverTimestamp(), source: 'settings' }, updatedAt: serverTimestamp() }));
-  });
 });
 
 // ---------------------------------------------------------------------------
