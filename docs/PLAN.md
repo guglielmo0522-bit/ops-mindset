@@ -14,7 +14,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 - **Email:** Firebase "Trigger Email" extension + Resend (SMTP) for parental-consent and teen-link emails only. The app has no email opt-in or opt-out and sends no newsletters or tip emails (decided 2026-12-06).
 - **AI (admin only):** OpenAI API, called only from a Cloud Function, for drafting tips from the book
 - **Device lock:** `expo-local-authentication` (Face ID / Touch ID / passcode) for profile switching and the parent area
-- **Payments:** none in v1.0. RevenueCat added in v1.1 (OPS Pro); club codes in v2.0.
+- **Payments:** none in v1.0. RevenueCat subscriptions and club codes arrive with the OPS Pro release (v1.1).
 - **Source control:** private GitHub repo `guglielmo0522-bit/ops-mindset`
 
 ## Date: 2026-12-05 (cost and policy figures checked on this date)
@@ -44,6 +44,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 10 | Sign-in methods at launch: email + Apple + Google on iPhone and iPad; email + Google on Android. Apple sign-in on Android (web-based, needs an Apple Services ID) is deferred until users ask for it. |
 | 11 | **No email subscriptions** (2026-12-06): the app does not ask users to opt in or out of emails and sends no tip or marketing emails. OPS reaches users through in-app admin messages. Tips are an OPS Pro (v1.1) feature **in the app only**. Tip digest emails and the email distribution list are on hold. |
 | 12 | **Live monthly webinars (OPS Pro, v1.1, added 2026-12-07):** Pro users register in the app for a monthly live webinar with Q&A and discussion, run in **Zoom** and joined from the app. Open to Pro adults, parents and teens (13–17, linked parent notified); under-13 athletes don't join live. Recordings go to a Pro replay library. One-tap registration with on-device reminders. |
+| 13 | **One Pro release (2026-12-07):** everything after v1.0 (the former v1.1, v1.2, v1.3 and v2.0 items) ships together as **OPS Pro (v1.1)** under one subscription price. Club licenses give a club's athletes Pro through club codes. |
 
 ---
 
@@ -64,7 +65,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 ```
 
 - **Frontend:** All screens. Reads and writes athlete data directly in Firestore, which works offline and syncs later. Security rules enforce who can see what.
-- **Bundled content:** The six guided exercises, six commitment challenges, Mental Game Commitment, mindset cues and multi-sport examples ship inside the app as typed content files. They work offline and Alex reviews them as normal code changes. Moving them to the admin screen is a v1.3 item.
+- **Bundled content:** The six guided exercises, six commitment challenges, Mental Game Commitment, mindset cues and multi-sport examples ship inside the app as typed content files. They work offline and Alex reviews them as normal code changes. Moving them to the admin screen is part of the OPS Pro release (v1.1).
 - **Cloud Functions (trusted actions):** parental consent records and emails, teen link invites and approval, granting admin roles, account and profile deletion (recursive), and generating AI tip drafts.
 - **Roles:** Firebase Auth **custom claims** (`owner`, `admin`) are set only by functions. Parent, teen and adult status lives on the user document and is enforced by rules.
 - **No live AI reaches athletes.** AI runs only for admins, on the book's text, and its output is saved as drafts that need approval.
@@ -443,12 +444,17 @@ ops-mindset/
 - **Tip digest emails:** subscribe to approved tips by email (daily, weekly or monthly) with one-click unsubscribe, for Pro subscribers. Needs Resend's paid tier, OPS's postal address in every email (CAN-SPAM), and an opt-in setting in the app.
 - **Email distribution list:** a marketing opt-in at sign-up and in settings, an owner download of opted-in users (parents, adults and teens), and an automatic sync with Alex's email software (tags such as `OPS Mindset app`, unsubscribes synced both ways). Paused in favor of in-app admin messages. If revived: confirm Alex's email tool and API access, and get legal review for marketing email to teens and to parents whose email was used for consent.
 
-### After v1.0 (from the PDF)
-- **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, in-app daily tips, live monthly webinars with Q&A and a replay library (feature N), 3–5 visualization tracks, advanced analytics
-- **v1.2:** AI Performance Coach with safety guardrails
-- **v1.3:** personalized tips, more audio, video lessons, content admin
-- **v2.0:** club licenses and coach view
-
+### After v1.0: OPS Pro release (v1.1, everything below ships together, one price)
+Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro release, priced together.
+- **Subscriptions:** RevenueCat; $8.99/month or $69.99/year with a 7-day trial (confirm the price now that Pro includes everything below); Free/Pro gating with advance notice
+- **Daily tips** in the app, then **personalized tips** based on the athlete's goals, Drainers and reflections
+- **Live monthly webinars** with Q&A and a **replay library** (feature N)
+- **Audio and video:** 3–5 visualization tracks plus more audio, and video lessons
+- **Advanced analytics**
+- **AI Performance Coach** with safety guardrails. Needs its own design for minors: which ages can use it, what data it sees, crisis handling (988), and parent visibility for teens and under-13 profiles.
+- **Content admin:** exercises, challenges and cues move from bundled files to the admin screen
+- **Club licenses and coach view:** clubs buy Pro for their athletes through club codes; coaches see team progress. Needs consent design: what a coach may see (progress only, like a teen's parent), and parent consent for under-13 athletes.
+- **Scale:** this is a much larger release than v1.0. Plan it as its own phased project after launch, with internal milestones, while shipping to users together.
 ---
 
 ## Third-Party Services and Costs
