@@ -449,7 +449,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 - **Subscriptions:** RevenueCat; $8.99/month or $69.99/year with a 7-day trial (confirm the price now that Pro includes everything below); Free/Pro gating with advance notice
 - **Daily tips** in the app, then **personalized tips** based on the athlete's goals, Drainers and reflections
 - **Live monthly webinars** with Q&A and a **replay library** (feature N)
-- **Audio and video:** 3–5 visualization tracks plus more audio, and video lessons
+- **Audio:** 3–5 visualization tracks plus more audio (video lessons removed 2026-12-07)
 - **Advanced analytics**
 - **AI Performance Coach** with safety guardrails. Needs its own design for minors: which ages can use it, what data it sees, crisis handling (988), and parent visibility for teens and under-13 profiles.
 - **Content admin:** exercises, challenges and cues move from bundled files to the admin screen
