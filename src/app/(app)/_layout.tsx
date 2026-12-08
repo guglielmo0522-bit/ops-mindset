@@ -55,7 +55,7 @@ function AppStack() {
       <Stack.Protected guard={inAthleteSpace}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="commitment" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="account" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="tool/[id]" />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={isParent && parentUnlocked}>

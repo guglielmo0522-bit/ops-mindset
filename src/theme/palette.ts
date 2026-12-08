@@ -21,6 +21,11 @@ export const palette = {
   // Neutral borders derived from the palette
   borderLight: '#E3E6EC',
   borderDark: '#1E293B',
+  // Dark "game day" look (decided 2026-12-07): raised navy cards and light list rows on navy
+  cardNavy: '#17233A',
+  cardBorder: '#283754',
+  rowLight: '#EEF2F8',
+  navyGlow: '#1D3458',
   textOnDarkSecondary: '#CBD2DE',
 } as const;
 

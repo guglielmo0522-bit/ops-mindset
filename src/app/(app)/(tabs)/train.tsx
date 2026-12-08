@@ -1,17 +1,68 @@
-import { ComingSoon } from '@/components';
+import { router } from 'expo-router';
+import { View } from 'react-native';
 
+import { AppText, Card, IconRow, Screen, ScreenHeader } from '@/components';
+import { CHALLENGES } from '@/content/challenges';
+import { CUES } from '@/content/cues';
+import { exerciseById } from '@/content/exercises';
+import { MINDSET_TOOL } from '@/content/tools';
+import { gradients, palette, useTheme } from '@/theme';
+
+/** Train: Practice vs Game mode (Phase 3) and the six Commitment Challenges. */
 export default function Train() {
+  const { spacing } = useTheme();
   return (
-    <ComingSoon
-      title="Train"
-      intro="Choose Practice or Game before you train or compete, and use the right mindset for each."
-      items={[
-        'Training Mindset (Practice): today’s performance goals; mistakes are part of learning',
-        'Game-Day Mindset: no technique analysis, just your cues',
-        'Mindset check afterwards: did you use the right mindset?',
-        'Performance Goals you control',
-        'Refocus technique and pre-game mental warm-up',
-      ]}
-    />
+    <Screen edges={['top']}>
+      <ScreenHeader title="Train" subtitle="Build your mental game daily." />
+
+      <View style={{ gap: spacing.md }}>
+        <ModeCard
+          title="Practice"
+          subtitle="Training Mindset"
+          cue={CUES.training[0].text}
+          gradient={gradients.practice}
+          accent={palette.white}
+        />
+        <ModeCard title="Game" subtitle="Game-Day Mindset" cue={CUES.gameDay[0].text} gradient={gradients.game} accent={palette.orange} />
+      </View>
+
+      <IconRow
+        icon={MINDSET_TOOL.icon}
+        title={MINDSET_TOOL.title}
+        subtitle={MINDSET_TOOL.subtitle}
+        onPress={() => router.push({ pathname: '/tool/[id]', params: { id: MINDSET_TOOL.exercise } })}
+      />
+
+      <AppText variant="h2">Commitment Challenges</AppText>
+      <AppText color="textSecondary">One-week challenges. Each unlocks after its exercise.</AppText>
+      <View style={{ gap: spacing.sm }}>
+        {CHALLENGES.map((c) => (
+          <IconRow
+            key={c.id}
+            icon="ribbon"
+            title={c.title}
+            subtitle={`Unlocks after ${exerciseById(c.exercise).title}`}
+            trailing="lock"
+          />
+        ))}
+      </View>
+    </Screen>
+  );
+}
+
+function ModeCard(props: { title: string; subtitle: string; cue: string; gradient: string; accent: string }) {
+  return (
+    <Card gradient={props.gradient} accessibilityLabel={`${props.title} mode, coming soon`}>
+      <AppText variant="label" style={{ color: props.accent }}>
+        {props.subtitle}
+      </AppText>
+      <AppText variant="display" style={{ color: palette.white }}>
+        {props.title}
+      </AppText>
+      <AppText style={{ color: palette.textOnDarkSecondary }}>“{props.cue}”</AppText>
+      <AppText variant="caption" style={{ color: palette.textOnDarkSecondary }}>
+        Coming in the next update
+      </AppText>
+    </Card>
   );
 }

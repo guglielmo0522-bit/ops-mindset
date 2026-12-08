@@ -1,37 +1,52 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Screen } from '@/components';
-import { AAR } from '@/content/intro';
-import { levelLabel } from '@/content/sports';
+import { AppText, Button, Card, HeroCard, IconRow, Screen, StatTile } from '@/components';
+import { EXERCISES } from '@/content/exercises';
+import { toolFor } from '@/content/tools';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
-import { minTouchTarget, palette, useTheme } from '@/theme';
+import { gradients, minTouchTarget, palette, useTheme } from '@/theme';
 
-/** Home dashboard (PLAN.md Phase 2). Streaks, goals and today's plan fill in as Phase 3 features land. */
+const FOCUS_LABELS: Record<string, string> = {
+  goals: 'Performance Goals',
+  focus: 'Focus',
+  confidence: 'Confidence',
+  mindsets: 'Mindset',
+  pregame: 'Pre-Game Prep',
+  reflection: 'Growth',
+};
+
+/** A different exercise each day, so Home always points somewhere useful. */
+function todaysFocusIndex(): number {
+  const now = new Date();
+  const day = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86_400_000);
+  return day % EXERCISES.length;
+}
+
+/** Home dashboard (OPS screen preview). Stats fill in as Phase 3 records training. */
 export default function Home() {
-  const { colors, radii, spacing } = useTheme();
+  const { spacing, radii, colors } = useTheme();
   const { activeAthlete } = useActiveAthlete();
-  if (!activeAthlete) return <Screen>{null}</Screen>;
-
-  const card = { gap: spacing.sm, padding: spacing.lg, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface };
-  const detail = [activeAthlete.sport, levelLabel(activeAthlete.level), activeAthlete.position].filter(Boolean).join(' · ');
-  const signedAt = activeAthlete.commitmentSignedAt?.toDate();
+  const [focus] = useState(() => EXERCISES[todaysFocusIndex()]);
+  if (!activeAthlete) return <Screen edges={['top']}>{null}</Screen>;
 
   return (
-    <Screen>
+    <Screen edges={['top']}>
       <View style={[styles.header, { gap: spacing.md }]}>
         <View style={styles.flex}>
           <AppText variant="h1">Hi, {activeAthlete.displayName}</AppText>
-          <AppText color="textSecondary">{detail}</AppText>
+          <AppText color="textSecondary">Ready to train your mind?</AppText>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Account and profiles"
-          onPress={() => router.push('/account')}
-          style={[styles.iconButton, { borderRadius: radii.pill, backgroundColor: colors.surface, borderColor: colors.border }]}
+          accessibilityLabel="Profile and settings"
+          onPress={() => router.navigate('/more')}
+          style={[styles.avatar, { borderRadius: radii.pill, backgroundColor: palette.orange }]}
         >
-          <Ionicons name="person-circle-outline" size={28} color={colors.icon} />
+          <AppText variant="h3" style={{ color: palette.navy }}>
+            {activeAthlete.displayName.slice(0, 1).toUpperCase()}
+          </AppText>
         </Pressable>
       </View>
 
@@ -41,49 +56,65 @@ export default function Home() {
         </AppText>
       ) : null}
 
-      <View style={card}>
+      <HeroCard
+        eyebrow="Today’s focus"
+        title={FOCUS_LABELS[focus.feature]}
+        body={focus.summary.text}
+        icon={toolFor(focus.id).icon}
+        onPress={() => router.push({ pathname: '/tool/[id]', params: { id: focus.id } })}
+      />
+
+      <View style={[styles.row, { gap: spacing.sm }]}>
+        <StatTile icon="flame" value="0" label="Day streak" />
+        <StatTile icon="flag" value="0" label="Goals" />
+        <StatTile icon="checkmark-done" value="0" label="Check-ins" />
+      </View>
+
+      <Card gradient={gradients.game} style={{ borderColor: colors.border }}>
         <AppText variant="h3">Training or competing today?</AppText>
         <View style={[styles.row, { gap: spacing.sm }]}>
-          <ModeButton label="Practice" background={palette.blue} color={palette.white} />
-          <ModeButton label="Game" background={palette.navy} color={palette.orange} />
+          <ModeButton label="Practice" gradient={gradients.practice} color={palette.white} />
+          <ModeButton label="Game" gradient={gradients.game} color={palette.orange} border />
         </View>
-      </View>
+      </Card>
 
-      <View style={card}>
-        <AppText variant="label" color="textMuted">
-          EVERY EXERCISE
-        </AppText>
-        {AAR.map((a) => (
-          <AppText key={a.key}>
-            <AppText style={{ fontWeight: '700' }}>{a.title}: </AppText>
-            {a.body}
-          </AppText>
-        ))}
-      </View>
+      <Button
+        label="Need a reset?"
+        icon={<AppText style={{ color: palette.navy }}>→</AppText>}
+        onPress={() => router.push({ pathname: '/tool/[id]', params: { id: 'focus-refocus' } })}
+      />
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Reread your Mental Game Commitment"
+      <IconRow
+        icon="document-text"
+        title="My Mental Game Commitment"
+        subtitle={
+          activeAthlete.commitmentSignedAt
+            ? `Signed ${activeAthlete.commitmentSignedAt.toDate().toLocaleDateString(undefined, { dateStyle: 'medium' })}`
+            : 'Tap to read'
+        }
         onPress={() => router.push('/commitment')}
-        style={({ pressed }) => [card, { opacity: pressed ? 0.85 : 1 }]}
-      >
-        <AppText variant="h3">Your Mental Game Commitment</AppText>
-        <AppText variant="bodySmall" color="textSecondary">
-          {signedAt ? `Signed ${signedAt.toLocaleDateString(undefined, { dateStyle: 'long' })}. ` : ''}Tap to reread it.
-        </AppText>
-      </Pressable>
+      />
     </Screen>
   );
 }
 
-function ModeButton({ label, background, color }: { label: string; background: string; color: string }) {
+function ModeButton({ label, gradient, color, border }: { label: string; gradient: string; color: string; border?: boolean }) {
   const { radii } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label} mode`}
-      onPress={() => router.push('/train')}
-      style={({ pressed }) => [styles.mode, { backgroundColor: background, borderRadius: radii.md, opacity: pressed ? 0.85 : 1 }]}
+      onPress={() => router.navigate('/train')}
+      style={({ pressed }) => [
+        styles.mode,
+        {
+          borderRadius: radii.md,
+          backgroundImage: gradient,
+          borderWidth: border ? 1.5 : 0,
+          borderColor: palette.orange,
+          opacity: pressed ? 0.85 : 1,
+        },
+      ]}
     >
       <AppText variant="button" style={{ color }}>
         {label}
@@ -93,9 +124,9 @@ function ModeButton({ label, background, color }: { label: string; background: s
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'flex-start' },
+  header: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },
   row: { flexDirection: 'row' },
-  iconButton: { width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  avatar: { width: minTouchTarget, height: minTouchTarget, alignItems: 'center', justifyContent: 'center' },
   mode: { flex: 1, minHeight: minTouchTarget + 8, alignItems: 'center', justifyContent: 'center' },
 });

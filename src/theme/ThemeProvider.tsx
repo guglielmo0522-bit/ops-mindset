@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { useColorScheme, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
 import { colors, modeColors, type ColorScheme, type ModeColors, type SessionMode, type ThemeColors } from './colors';
 import { radii, spacing, tabletBreakpoint } from './layout';
@@ -18,9 +18,12 @@ export interface Theme {
 
 const ThemeContext = createContext<Theme | null>(null);
 
-/** Light and dark follow the device setting. */
+/**
+ * Always the dark navy "game day" look (decided 2026-12-07, matching the OPS screen preview and website).
+ * The light palette stays defined, so following the device setting again is a one-line change.
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const scheme: ColorScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const scheme: ColorScheme = 'dark';
   const { width } = useWindowDimensions();
   const isTablet = width >= tabletBreakpoint;
 

@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 
-import { minTouchTarget, useTheme } from '@/theme';
+import { minTouchTarget, shadows, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -37,8 +37,9 @@ export function Button({ label, variant = 'primary', loading, disabled, icon, st
         {
           backgroundColor: palette.bg,
           borderColor: palette.border,
-          borderRadius: radii.md,
+          borderRadius: radii.pill,
           paddingHorizontal: spacing.xl,
+          boxShadow: variant === 'primary' && !isDisabled ? shadows.glow : undefined,
           opacity: isDisabled ? 0.5 : state.pressed ? 0.85 : 1,
         },
         typeof style === 'function' ? style(state) : style,

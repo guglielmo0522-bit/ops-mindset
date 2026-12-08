@@ -47,7 +47,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'opsmindset',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'dark', // Always the dark navy look (2026-12-07)
   ios: {
     bundleIdentifier: bundleId,
     supportsTablet: true,

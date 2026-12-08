@@ -20,6 +20,10 @@ export interface ThemeColors {
   success: string;
   error: string;
   warning: string;
+  /** Light list rows on the navy background (navy text), as in the OPS screen preview. */
+  row: string;
+  onRow: string;
+  onRowSecondary: string;
 }
 
 export const colors: Record<ColorScheme, ThemeColors> = {
@@ -40,14 +44,17 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     success: palette.success,
     error: palette.error,
     warning: palette.orange,
+    row: palette.white,
+    onRow: palette.navy,
+    onRowSecondary: palette.slateText,
   },
   dark: {
     background: palette.navy,
-    surface: palette.deepNavy,
+    surface: palette.cardNavy,
     text: palette.white,
     textSecondary: palette.textOnDarkSecondary,
     textMuted: palette.slate,
-    border: palette.borderDark,
+    border: palette.cardBorder,
     icon: palette.white,
     iconInactive: palette.slate,
     primary: palette.orange,
@@ -58,8 +65,28 @@ export const colors: Record<ColorScheme, ThemeColors> = {
     success: '#4CC27E', // Lighter green for readability on navy (7.9:1)
     error: '#EF6B6B', // Lighter red for readability on navy (5.9:1)
     warning: palette.orange,
+    row: palette.rowLight,
+    onRow: palette.navy,
+    onRowSecondary: palette.slateText,
   },
 };
+
+/**
+ * Brand gradients and shadows, drawn natively by React Native (backgroundImage / boxShadow).
+ * Navy-to-blue for depth; orange only as an accent, never behind body text.
+ */
+export const gradients = {
+  page: `linear-gradient(180deg, #14223D 0%, ${palette.navy} 40%, #0A1120 100%)`,
+  hero: `linear-gradient(135deg, #2B4C7E 0%, ${palette.navyGlow} 45%, ${palette.navy} 100%)`,
+  practice: `linear-gradient(135deg, ${palette.blue} 0%, #2C5A94 100%)`,
+  game: `linear-gradient(135deg, #22304F 0%, ${palette.navy} 100%)`,
+  card: `linear-gradient(160deg, #1B2943 0%, ${palette.cardNavy} 100%)`,
+} as const;
+
+export const shadows = {
+  card: '0px 6px 18px rgba(0, 0, 0, 0.35)',
+  glow: '0px 6px 20px rgba(247, 144, 30, 0.35)',
+} as const;
 
 /** Training session modes from Chapter 7. */
 export type SessionMode = 'practice' | 'game';

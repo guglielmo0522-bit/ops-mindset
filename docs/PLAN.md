@@ -45,6 +45,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 11 | **No email subscriptions** (2026-12-06): the app does not ask users to opt in or out of emails and sends no tip or marketing emails. OPS reaches users through in-app admin messages. Tips are an OPS Pro (v1.1) feature **in the app only**. Tip digest emails and the email distribution list are on hold. |
 | 12 | **Live monthly webinars (OPS Pro, v1.1, added 2026-12-07):** Pro users register in the app for a monthly live webinar with Q&A and discussion, run in **Zoom** and joined from the app. Open to Pro adults, parents and teens (13–17, linked parent notified); under-13 athletes don't join live. Recordings go to a Pro replay library. One-tap registration with on-device reminders. |
 | 13 | **One Pro release (2026-12-07):** everything after v1.0 (the former v1.1, v1.2, v1.3 and v2.0 items) ships together as **OPS Pro (v1.1)** under one subscription price. Club licenses give a club's athletes Pro through club codes. |
+| 14 | **Look and feel (2026-12-07):** always the dark navy "game day" look (no light mode), matching the OPS screen preview and website colors; tabs **Home · Train · Tools · Progress · More** (Tools = Confidence Bank, Refocus Center, Pre-Game Prep, Post-Game Analysis, Performance Goals; More = profile, Commitment, switch profile, parent area, 988, account); brand-gradient placeholders until OPS supplies licensed photos; no 30-day program in v1.0. |
 
 ---
 
@@ -97,7 +98,7 @@ Defined once in `src/theme/` and used by every component.
 | success / error | `#2E9E5B` / `#D64545` | Goal done or Keep logged / destructive actions (warning = orange) |
 
 - **Fonts:** Oswald for headings, buttons and navigation; Barlow for body text.
-- **Themes:** light and dark follow the device setting. Orange and blue are the same in both.
+- **Theme:** always dark navy (decision 14), with navy-to-blue gradients, raised navy cards, light list rows with navy text, orange icons and pill-shaped orange buttons. The light palette stays in the code but is unused.
 - **Mode looks:** Practice uses blue accents; Game-Day uses navy with orange accents.
 - **Layouts:** phone first. On tablets (iPad, Android tablets, width ≥ 768) list and detail appear side by side.
 - **Logo:** app icon and splash screen made from OPS's high-resolution logo file (to be provided).
@@ -373,7 +374,7 @@ ops-mindset/
 │   ├── (parent)/                 # Profiles, add child, consent, teen approvals, parent views, export/delete
 │   ├── profile-picker.tsx        # "Who's training?" picker (device-auth to switch)
 │   ├── (onboarding)/             # Sport profile, pillars + AAR intro, Commitment
-│   ├── (athlete)/(tabs)/         # Home, Train (Practice/Game), Confidence, Reflect, Progress
+│   ├── (athlete)/(tabs)/         # Home, Train, Tools, Progress, More
 │   ├── (athlete)/…               # Goals, refocus builder, routine run-through, challenges, reminders
 │   └── (admin)/                  # Tip queue, generate, library, history, manage admins (owner)
 ├── src/

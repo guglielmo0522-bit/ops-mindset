@@ -22,6 +22,17 @@ describe('brand contrast (WCAG AA)', () => {
     expect(contrastRatio(c.onSecondary, c.secondary)).toBeGreaterThanOrEqual(AA);
   });
 
+  it.each(['light', 'dark'] as const)('%s theme light list rows keep navy text readable', (scheme) => {
+    const c = colors[scheme];
+    expect(contrastRatio(c.onRow, c.row)).toBeGreaterThanOrEqual(AA);
+    expect(contrastRatio(c.onRowSecondary, c.row)).toBeGreaterThanOrEqual(AA);
+  });
+
+  it('orange labels and headings stay readable on the navy page and cards', () => {
+    expect(contrastRatio(palette.orange, palette.navy)).toBeGreaterThanOrEqual(AA);
+    expect(contrastRatio(palette.orange, palette.cardNavy)).toBeGreaterThanOrEqual(AA);
+  });
+
   it.each(['practice', 'game'] as const)('%s mode header and accents are readable', (mode) => {
     for (const scheme of ['light', 'dark'] as const) {
       const m = modeColors[mode][scheme];
