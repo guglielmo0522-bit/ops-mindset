@@ -58,6 +58,7 @@
     "doctor": "npx expo-doctor",
     "test": "jest",
     "test:watch": "jest --watch",
+    "content:review": "node scripts/content-review.mts",
     "test:rules": "firebase emulators:exec --only firestore --project demo-ops-mindset \"jest -c jest.rules.config.js\"",
     "test:functions": "npm --prefix functions run sync-shared && jest -c jest.functions.config.js functions/test/unit",
     "test:functions:emulator": "npm --prefix functions run build && firebase emulators:exec --only auth,firestore,functions --project demo-ops-mindset \"jest -c jest.functions.config.js functions/test/emulator\""
