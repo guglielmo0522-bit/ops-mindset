@@ -43,6 +43,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 9 | Collect the full date of birth (day, month, year) so age changes happen on the actual birthday. (Changed 2026-12-05 from month and year only.) |
 | 10 | Sign-in methods at launch: email + Apple + Google on iPhone and iPad; email + Google on Android. Apple sign-in on Android (web-based, needs an Apple Services ID) is deferred until users ask for it. |
 | 11 | **No email subscriptions** (2026-12-06): the app does not ask users to opt in or out of emails and sends no tip or marketing emails. OPS reaches users through in-app admin messages. Tips are an OPS Pro (v1.1) feature **in the app only**. Tip digest emails and the email distribution list are on hold. |
+| 12 | **Live monthly webinars (OPS Pro, v1.1, added 2026-12-07):** Pro users register in the app for a monthly live webinar with Q&A and discussion, run in **Zoom** and joined from the app. Open to Pro adults, parents and teens (13–17, linked parent notified); under-13 athletes don't join live. Recordings go to a Pro replay library. One-tap registration with on-device reminders. |
 
 ---
 
@@ -75,6 +76,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | Expo EAS | Cloud builds and store submission for iOS and Android |
 | Resend (via Firebase Trigger Email) | Sends the consent and follow-up emails required for "email plus", plus teen-link invites |
 | OpenAI | Drafts tips from the book on the admin side |
+| Zoom (v1.1) | Hosts the live monthly Pro webinars (video, Q&A, chat) and their cloud recordings; the app links to it |
 | Google Fonts (Oswald, Barlow) | Brand fonts, bundled into the app (no network fetch) |
 
 ---
@@ -197,6 +199,28 @@ Defined once in `src/theme/` and used by every component.
   - **Export to CSV is owner only**, and every export is recorded in an audit log (who, when, how many rows).
   - Read through a Cloud Function (Admin SDK) that checks the role claim, so security rules keep `users/{uid}` readable only by its owner.
 
+### N. Live monthly webinars — **v1.1, OPS Pro only** (added 2026-12-07)
+A monthly live session with Alex (or a guest coach): a short talk on a mental-performance topic, then live questions and discussion.
+- **Webinars tab (Pro):** upcoming sessions with title, topic, host, date and time in the user's time zone, length, and seats left (if capped). Free users see the schedule with an "Available with OPS Pro" prompt.
+- **Register:** one tap. Registered users get:
+  - the **Join** button, which opens Zoom (app or browser) from 15 minutes before the start;
+  - **Add to calendar**;
+  - on-device reminders 1 day and 15 minutes before (local notifications, like the rest of the app);
+  - **Cancel registration** at any time.
+- **Live discussion:** in Zoom. Attendees' cameras and microphones are off by default; questions go through Zoom Q&A and the host chooses which to answer or invites someone to speak. Chat goes to the host and panelists only. The host can remove anyone.
+- **Who can join:** Pro parents, adults and teens. When a teen registers, their linked parent sees it in the parent area. Under-13 athletes don't join live; a parent can register on their own account and watch with their child. Attendees join with their first name only, no Zoom account needed.
+- **Replays (Pro):** after each session the recording is added to a **Replays** library in the app with the topic and date. Everyone is told at registration and at the start of the session that it is recorded; recordings show the host's video and the questions read out, not attendees' video.
+- **Join link protection:** the Zoom link and passcode are never in a public document. The app gets them from a Cloud Function only for a registered Pro user, close to start time, so links can't be shared from the schedule.
+- **If Pro lapses:** upcoming registrations are cancelled, with a message, and replays lock.
+- **Admin screen (owner and admins):**
+  - create and edit sessions (title, topic, description, host, start time, length, optional seat cap, Zoom link and passcode);
+  - publish or cancel a session (registered users get an in-app message);
+  - see the registration count and list (first name and account type), and add the replay link afterwards.
+  - Every publish, cancel and replay change is recorded in `adminAuditLog`.
+- **Code of conduct:** shown at registration; covers respectful questions, no personal medical issues in public Q&A (with a reminder that the app isn't medical advice), and no recording by attendees.
+- **Data:** `webinars`, `webinars/{id}/registrations`
+- **Native module:** `expo-calendar` for Add to calendar (needs a new build)
+
 ### Admin messages (in-app notifications, added 2026-12-06)
 One-way messages from OPS to app users, written in the admin screen and shown inside the app. Replaces email marketing for v1.0.
 - **Compose (owner and admins):** title (up to 60 characters), message (up to 500), optional link to a page on https://optimalperformancesolutions.com, audience (everyone, parents, teens, adults), optional start and end dates. Save as draft, preview, then send.
@@ -282,6 +306,22 @@ One per athlete (child profile, teen or adult). All training data lives under it
 | createdAt, sentAt | timestamp | |
 
 Readable by signed-in users whose account type is in `audience` and only when `sent`; written by admins. `users/{uid}.messagesReadAt` (timestamp) drives the unread badge.
+
+### webinars/{webinarId} (v1.1)
+| Field | Type | Description |
+|-------|------|-------------|
+| title, topic, description, hostName | string | Shown in the Webinars tab |
+| startsAt | timestamp | |
+| durationMinutes | number | |
+| seatCap | number? | Optional limit |
+| registeredCount | number | Kept by a Cloud Function |
+| status | `'draft' \| 'published' \| 'cancelled' \| 'completed'` | Only published and completed sessions are listed |
+| replayUrl | string? | Recording link, Pro only |
+| createdBy, createdAt, updatedAt | | |
+
+**webinars/{webinarId}/private/zoom** (Cloud Functions and admins only): `joinUrl`, `passcode`. Never readable by users; the app gets them through a function that checks Pro status and registration.
+
+**webinars/{webinarId}/registrations/{uid}**: `accountType`, `firstName`, `registeredAt`, `status` (`registered` or `cancelled`). Written through a Cloud Function (checks Pro, seat cap and age rules); readable by the registrant, admins, and a linked teen's parent.
 
 ### adminAuditLog/{eventId}
 Written only by Cloud Functions; readable by the owner. Records sensitive admin actions such as user-list exports: `action`, `byUid`, `at`, `rowCount`.
@@ -404,7 +444,7 @@ ops-mindset/
 - **Email distribution list:** a marketing opt-in at sign-up and in settings, an owner download of opted-in users (parents, adults and teens), and an automatic sync with Alex's email software (tags such as `OPS Mindset app`, unsubscribes synced both ways). Paused in favor of in-app admin messages. If revived: confirm Alex's email tool and API access, and get legal review for marketing email to teens and to parents whose email was used for consent.
 
 ### After v1.0 (from the PDF)
-- **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, in-app daily tips, 3–5 visualization tracks, advanced analytics
+- **v1.1 OPS Pro:** RevenueCat subscriptions ($8.99/month or $69.99/year, 7-day trial), Free/Pro gating with advance notice, in-app daily tips, live monthly webinars with Q&A and a replay library (feature N), 3–5 visualization tracks, advanced analytics
 - **v1.2:** AI Performance Coach with safety guardrails
 - **v1.3:** personalized tips, more audio, video lessons, content admin
 - **v2.0:** club licenses and coach view
@@ -418,6 +458,7 @@ ops-mindset/
 | Expo EAS | Builds and submission | Free plan with limited monthly builds | $0 (Starter $19/month only if faster builds are needed) |
 | Resend | Consent and link emails | 3,000/month, 100/day | $0 |
 | OpenAI API | Admin tip drafting | Pay per use | A few dollars per few hundred tips |
+| Zoom (v1.1) | Live Pro webinars, Q&A, cloud recordings | Free plan limits meetings to 40 minutes | A paid Zoom plan on Alex's account (Pro for up to 100 attendees, or the Webinars add-on for larger audiences); check current pricing when v1.1 starts |
 | Apple Developer Program | iOS publishing | — | $99/year (owner already has an account) |
 | Google Play Console | Android publishing | — | $25 one time |
 | GitHub | Private repo | Free | $0 |
@@ -432,6 +473,7 @@ ops-mindset/
   - Tips: admins only.
   - User list: admins and owner only, through a Cloud Function; no child names, birth dates or training data. CSV export is owner only and logged.
 - **Admin messages:** shown only to the chosen account types; never to under-13 profiles; no advertising aimed at children.
+- **Webinars (v1.1):** Zoom is a third-party processor that receives attendees' first names, so the privacy policy and the store privacy labels must cover it. Join links are given only to registered Pro users through a Cloud Function. Under-13 athletes never join live sessions; teens' registrations are visible to their linked parent. Sessions are recorded with notice, and attendees' video is not recorded.
   - Consents and links: written by functions only.
   - Book text: no client access.
   - Every rule is covered by emulator tests.
@@ -461,6 +503,7 @@ ops-mindset/
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
 6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support.
 7. **Alex reviews** the drafted exercises, challenges and cues.
+8. **Before v1.1:** a paid Zoom account for the webinars, a monthly schedule and topics, and a short code of conduct for live sessions.
 
 ---
 
