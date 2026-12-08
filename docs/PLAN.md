@@ -452,7 +452,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 - **Audio:** 3–5 visualization tracks plus more audio (video lessons removed 2026-12-07)
 - **Advanced analytics**
 - **AI Performance Coach** with safety guardrails. Needs its own design for minors: which ages can use it, what data it sees, crisis handling (988), and parent visibility for teens and under-13 profiles.
-- **Content admin:** exercises, challenges and cues move from bundled files to the admin screen
+- **Content admin (internal tool for OPS staff, not a subscriber feature):** exercises, challenges, the Mental Game Commitment, cues and sport examples move from bundled files into Firestore, with admin-screen tools to edit and add content, draft, preview and publish, see version history and roll back, and mark content as Free or Pro. Published content is cached on the device so it still works offline. Ships with the Pro release; not listed in the Free vs Pro comparison.
 - **Club licenses and coach view:** clubs buy Pro for their athletes through club codes; coaches see team progress. Needs consent design: what a coach may see (progress only, like a teen's parent), and parent consent for under-13 athletes.
 - **Scale:** this is a much larger release than v1.0. Plan it as its own phased project after launch, with internal milestones, while shipping to users together.
 ---
