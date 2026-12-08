@@ -16,8 +16,10 @@ export default function AppLayout() {
 }
 
 /**
- * Parent accounts: "Who's training?" picker → the athlete's space; the parent area needs a device check.
- * Teen and adult accounts: their own space (onboarding and Home come in later groups).
+ * Who sees what:
+ * - Teens waiting for a parent: the link screen only.
+ * - Parents: "Who's training?" picker until a profile is chosen; the parent area needs a device check.
+ * - Any athlete profile (child, teen, adult): onboarding once, then the tabs.
  */
 function AppStack() {
   const { colors } = useTheme();
@@ -26,7 +28,7 @@ function AppStack() {
   const isParent = account?.accountType === 'parent';
   const teenLocked = account?.accountType === 'teen' && account.linkStatus !== 'approved';
 
-  if (isParent && !ready) {
+  if (!ready) {
     return (
       <Screen footer={loadError ? <Button label="Sign out" variant="ghost" onPress={() => signOut()} /> : undefined}>
         {loadError ? <AppText color="error">{loadError}</AppText> : null}
@@ -34,20 +36,26 @@ function AppStack() {
     );
   }
 
+  const onboarded = !!activeAthlete?.onboardingCompletedAt;
+  // Adults set up their own profile during onboarding; teens and children already have one.
+  const needsOnboarding = !teenLocked && (activeAthlete ? !onboarded : account?.accountType === 'adult');
+  const inAthleteSpace = !teenLocked && !!activeAthlete && onboarded;
+
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={!isParent && !teenLocked}>
-        <Stack.Screen name="index" />
-      </Stack.Protected>
-      {/* Teens can't use the app until a parent approves the link. */}
       <Stack.Protected guard={teenLocked}>
         <Stack.Screen name="teen-link" />
       </Stack.Protected>
       <Stack.Protected guard={isParent && !activeAthlete}>
         <Stack.Screen name="profile-picker" />
       </Stack.Protected>
-      <Stack.Protected guard={isParent && !!activeAthlete}>
-        <Stack.Screen name="training" />
+      <Stack.Protected guard={needsOnboarding}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+      <Stack.Protected guard={inAthleteSpace}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="commitment" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="account" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={isParent && parentUnlocked}>

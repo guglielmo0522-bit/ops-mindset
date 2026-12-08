@@ -161,6 +161,40 @@ describe('athletes', () => {
     await assertFails(deleteDoc(doc(db, 'athletes/a1')));
   });
 
+  it('saves onboarding: an adult creates their profile with the signed Commitment', async () => {
+    const signed = {
+      position: 'Midfielder',
+      level: 'club',
+      commitmentSignedName: 'Sam Smith',
+      commitmentVersion: '2026-12-book',
+      commitmentSignedAt: serverTimestamp(),
+      onboardingCompletedAt: serverTimestamp(),
+    };
+    await assertSucceeds(setDoc(doc(as('adult1'), 'athletes/a1'), selfAthlete('adult1', 'adult', '1990-04-02', signed)));
+    await assertFails(
+      setDoc(doc(as('adult1'), 'athletes/a2'), selfAthlete('adult1', 'adult', '1990-04-02', { ...signed, level: 'olympic' })),
+    );
+    await assertFails(
+      setDoc(doc(as('adult1'), 'athletes/a3'), selfAthlete('adult1', 'adult', '1990-04-02', { ...signed, commitmentVersion: 'x'.repeat(41) })),
+    );
+  });
+
+  it('saves onboarding: a parent completes an under-13 profile they manage', async () => {
+    await seed('athletes/c1', { kind: 'child', ownerUid: 'parent1', parentUid: 'parent1', displayName: 'Mia', birthDate: '2016-01-01', sport: 'Soccer', consentId: 'k1', createdAt: now, updatedAt: now });
+    const onboarding = {
+      sport: 'Tennis',
+      level: 'recreational',
+      commitmentSignedName: 'Mia',
+      commitmentVersion: '2026-12-book',
+      commitmentSignedAt: serverTimestamp(),
+      onboardingCompletedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    await assertSucceeds(updateDoc(doc(as('parent1'), 'athletes/c1'), onboarding));
+    await assertFails(updateDoc(doc(as('parent1'), 'athletes/c1'), { birthDate: '2010-01-01', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('stranger'), 'athletes/c1'), onboarding));
+  });
+
   it('lets the profile picker list a user’s own athletes but not others', async () => {
     await seed('athletes/c1', { kind: 'child', ownerUid: 'parent1', parentUid: 'parent1', displayName: 'Kid', birthDate: '2016-01-01', sport: 'Soccer', consentId: 'k1', createdAt: now, updatedAt: now });
     await seed('athletes/x1', { kind: 'adult', ownerUid: 'other', displayName: 'X', birthDate: '1990-01-01', sport: 'Golf', createdAt: now, updatedAt: now });

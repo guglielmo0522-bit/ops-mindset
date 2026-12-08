@@ -36,8 +36,9 @@ const ActiveAthleteContext = createContext<ActiveAthleteState | null>(null);
 const storageKey = (uid: string) => `ops.activeAthlete.${uid}`;
 
 export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, account } = useAuth();
   const uid = user?.uid ?? null;
+  const isParent = account?.accountType === 'parent';
   const [athletes, setAthletes] = useState<WithId<AthleteDoc>[] | undefined>(undefined);
   const [activeId, setActiveId] = useState<string | null | undefined>(undefined);
   const [parentUnlocked, setParentUnlocked] = useState(false);
@@ -90,10 +91,12 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
     [uid],
   );
 
-  const activeAthlete = useMemo(
-    () => (activeId && athletes ? (athletes.find((a) => a.id === activeId) ?? null) : null),
-    [activeId, athletes],
-  );
+  // Parents pick a profile; teens and adults always use their own.
+  const activeAthlete = useMemo(() => {
+    if (!athletes) return null;
+    if (!isParent) return athletes.find((a) => a.kind !== 'child') ?? null;
+    return activeId ? (athletes.find((a) => a.id === activeId) ?? null) : null;
+  }, [activeId, athletes, isParent]);
 
   // The remembered profile was deleted (here or on another device): forget it on the device.
   // activeAthlete is already null, so the picker shows.
@@ -133,7 +136,7 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
     () => ({
       athletes,
       activeAthlete,
-      ready: athletes !== undefined && activeId !== undefined,
+      ready: athletes !== undefined && (!isParent || activeId !== undefined),
       parentUnlocked,
       deviceUnlocked,
       loadError,
@@ -142,7 +145,7 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
       unlockParentArea,
       lockParentArea,
     }),
-    [athletes, activeAthlete, activeId, parentUnlocked, deviceUnlocked, loadError, selectAthlete, leaveAthlete, unlockParentArea, lockParentArea],
+    [athletes, activeAthlete, activeId, isParent, parentUnlocked, deviceUnlocked, loadError, selectAthlete, leaveAthlete, unlockParentArea, lockParentArea],
   );
 
   return <ActiveAthleteContext.Provider value={value}>{children}</ActiveAthleteContext.Provider>;

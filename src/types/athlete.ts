@@ -26,6 +26,7 @@ export interface AthleteDoc extends Audited {
   /** Mental Game Commitment (onboarding ritual). */
   commitmentSignedAt?: TimestampLike;
   commitmentSignedName?: string;
+  commitmentVersion?: string; // Which wording was signed (content/commitment.ts)
   onboardingCompletedAt?: TimestampLike;
   /** Personal reminders for each mode (Ch. 7 exercise). */
   practiceReminderText?: string;

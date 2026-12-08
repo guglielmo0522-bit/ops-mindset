@@ -64,6 +64,7 @@ service cloud.firestore {
         && optStr(d, 'position', 60)
         && (!('level' in d) || d.level in ['recreational', 'club', 'high_school', 'academy', 'college', 'professional', 'other'])
         && optStr(d, 'commitmentSignedName', 80)
+        && optStr(d, 'commitmentVersion', 40)
         && optStr(d, 'practiceReminderText', 280)
         && optStr(d, 'gameReminderText', 280)
         && (!('commitmentSignedAt' in d) || d.commitmentSignedAt is timestamp)
@@ -74,7 +75,7 @@ service cloud.firestore {
     function validSelfAthlete(d) {
       let u = userDoc();
       return d.keys().hasOnly(['kind', 'ownerUid', 'displayName', 'birthDate', 'sport', 'position', 'level',
-          'commitmentSignedAt', 'commitmentSignedName', 'onboardingCompletedAt', 'practiceReminderText',
+          'commitmentSignedAt', 'commitmentSignedName', 'commitmentVersion', 'onboardingCompletedAt', 'practiceReminderText',
           'gameReminderText', 'createdAt', 'updatedAt'])
         && d.ownerUid == uid()
         && ((d.kind == 'teen' && u.accountType == 'teen') || (d.kind == 'adult' && u.accountType in ['adult', 'parent']))
@@ -89,7 +90,7 @@ service cloud.firestore {
       allow create: if signedIn() && validSelfAthlete(request.resource.data);
       allow update: if signedIn() && resource.data.ownerUid == uid()
         && changedOnly(['displayName', 'sport', 'position', 'level', 'commitmentSignedAt', 'commitmentSignedName',
-            'onboardingCompletedAt', 'practiceReminderText', 'gameReminderText', 'updatedAt'])
+            'commitmentVersion', 'onboardingCompletedAt', 'practiceReminderText', 'gameReminderText', 'updatedAt'])
         && profileFieldsValid(request.resource.data)
         && request.resource.data.updatedAt == request.time;
       // Deleting an athlete (and all their data) is done by a Cloud Function.
