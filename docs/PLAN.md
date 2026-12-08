@@ -65,7 +65,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 ```
 
 - **Frontend:** All screens. Reads and writes athlete data directly in Firestore, which works offline and syncs later. Security rules enforce who can see what.
-- **Bundled content:** The six guided exercises, six commitment challenges, Mental Game Commitment, mindset cues and multi-sport examples ship inside the app as typed content files. They work offline and Alex reviews them as normal code changes. Moving them to the admin screen is part of the OPS Pro release (v1.1).
+- **Bundled content:** The six guided exercises, six commitment challenges, Mental Game Commitment, mindset cues and multi-sport examples ship inside the app as typed content files. They work offline and Alex reviews them as normal code changes. Edits ship as over-the-air updates (EAS Update); a content admin screen is on hold.
 - **Cloud Functions (trusted actions):** parental consent records and emails, teen link invites and approval, granting admin roles, account and profile deletion (recursive), and generating AI tip drafts.
 - **Roles:** Firebase Auth **custom claims** (`owner`, `admin`) are set only by functions. Parent, teen and adult status lives on the user document and is enforced by rules.
 - **No live AI reaches athletes.** AI runs only for admins, on the book's text, and its output is saved as drafts that need approval.
@@ -442,6 +442,7 @@ ops-mindset/
 
 ### On hold (decided 2026-12-06)
 - **Tip digest emails:** subscribe to approved tips by email (daily, weekly or monthly) with one-click unsubscribe, for Pro subscribers. Needs Resend's paid tier, OPS's postal address in every email (CAN-SPAM), and an opt-in setting in the app.
+- **Content admin (on hold 2026-12-07):** moving exercises, challenges, the Commitment, cues and sport examples into the database with admin editing, drafts, preview, version history and Free/Pro tagging. Content will rarely change, so edits are made in the content files and shipped as over-the-air updates (EAS Update, no store review). Revisit if Alex wants to edit content himself often or OPS hires a content person. Estimated 2–4 weeks to build.
 - **Email distribution list:** a marketing opt-in at sign-up and in settings, an owner download of opted-in users (parents, adults and teens), and an automatic sync with Alex's email software (tags such as `OPS Mindset app`, unsubscribes synced both ways). Paused in favor of in-app admin messages. If revived: confirm Alex's email tool and API access, and get legal review for marketing email to teens and to parents whose email was used for consent.
 
 ### After v1.0: OPS Pro release (v1.1, everything below ships together, one price)
@@ -452,7 +453,6 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 - **Audio:** 3–5 visualization tracks plus more audio (video lessons removed 2026-12-07)
 - **Advanced analytics**
 - **AI Performance Coach** with safety guardrails. Needs its own design for minors: which ages can use it, what data it sees, crisis handling (988), and parent visibility for teens and under-13 profiles.
-- **Content admin (internal tool for OPS staff, not a subscriber feature):** exercises, challenges, the Mental Game Commitment, cues and sport examples move from bundled files into Firestore, with admin-screen tools to edit and add content, draft, preview and publish, see version history and roll back, and mark content as Free or Pro. Published content is cached on the device so it still works offline. Ships with the Pro release; not listed in the Free vs Pro comparison.
 - **Club licenses and coach view:** clubs buy Pro for their athletes through club codes; coaches see team progress. Needs consent design: what a coach may see (progress only, like a teen's parent), and parent consent for under-13 athletes.
 - **Scale:** this is a much larger release than v1.0. Plan it as its own phased project after launch, with internal milestones, while shipping to users together.
 ---
