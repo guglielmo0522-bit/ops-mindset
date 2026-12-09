@@ -497,7 +497,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
   - **Texas age-assurance law:** use Apple's Declared Age Range API on iOS. Verify Google's equivalent at launch.
 - **Secrets:** the OpenAI key and Resend SMTP credentials live in Firebase Secret Manager. Firebase client config is public by design. `.env` and `private/` are git-ignored. App Check blocks requests that don't come from the genuine app.
 - **AI:** admin-side only, receives book text only, output is always reviewed before athletes could see it (v1.1+).
-- **Content safety:** educational disclaimer in onboarding, in More and in the consent flow; the Terms of Use say the app is not for emergencies. No crisis-line screen in the app (removed 2026-12-08).
+- **Content safety:** educational disclaimer in onboarding, in More and in the consent flow. No crisis-line screen or emergency message in the app (removed 2026-12-08).
 - **Crashlytics:** no user IDs, emails or names attached.
 
 ---
