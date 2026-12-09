@@ -46,6 +46,3 @@ export const PRO_GATING_ENABLED = false;
 /** Educational disclaimer adapted from the ebook's copyright page. Shown in onboarding and the consent flow. */
 export const DISCLAIMER =
   'OPS Mindset is for educational and informational purposes only. It helps athletes build mental performance skills such as confidence, focus and handling pressure. It is not a replacement for individualized instruction, professional coaching, psychological services, or medical advice.';
-
-/** Crisis resource (US). Shown on the support screen. */
-export const CRISIS_RESOURCE = { label: '988 Suicide & Crisis Lifeline', phone: '988', text: '988' } as const;

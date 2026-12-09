@@ -45,7 +45,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 11 | **No email subscriptions** (2026-12-06): the app does not ask users to opt in or out of emails and sends no tip or marketing emails. OPS reaches users through in-app admin messages. Tips are an OPS Pro (v1.1) feature **in the app only**. Tip digest emails and the email distribution list are on hold. |
 | 12 | **Live monthly webinars (OPS Pro, v1.1, added 2026-12-07):** Pro users register in the app for a monthly live webinar with Q&A and discussion, run in **Zoom** and joined from the app. Open to Pro adults, parents and teens (13–17, linked parent notified); under-13 athletes don't join live. Recordings go to a Pro replay library. One-tap registration with on-device reminders. |
 | 13 | **One Pro release (2026-12-07):** everything after v1.0 (the former v1.1, v1.2, v1.3 and v2.0 items) ships together as **OPS Pro (v1.1)** under one subscription price. Club licenses give a club's athletes Pro through club codes. |
-| 14 | **Look and feel (2026-12-07):** always the dark navy "game day" look (no light mode), matching the OPS screen preview and website colors; tabs **Home · Train · Tools · Progress · More** (Tools = Confidence Bank, Refocus Center, Pre-Game Prep, Post-Game Analysis, Performance Goals; More = profile, Commitment, switch profile, parent area, 988, account); brand-gradient placeholders until OPS supplies licensed photos; no 30-day program in v1.0. |
+| 14 | **Look and feel (2026-12-07):** always the dark navy "game day" look (no light mode), matching the OPS screen preview and website colors; tabs **Home · Train · Tools · Progress · More** (Tools = Confidence Bank, Refocus Center, Pre-Game Prep, Post-Game Analysis, Performance Goals; More = profile, Commitment, switch profile, parent area, account); brand-gradient placeholders until OPS supplies licensed photos; no 30-day program in v1.0. |
 
 ---
 
@@ -497,7 +497,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
   - **Texas age-assurance law:** use Apple's Declared Age Range API on iOS. Verify Google's equivalent at launch.
 - **Secrets:** the OpenAI key and Resend SMTP credentials live in Firebase Secret Manager. Firebase client config is public by design. `.env` and `private/` are git-ignored. App Check blocks requests that don't come from the genuine app.
 - **AI:** admin-side only, receives book text only, output is always reviewed before athletes could see it (v1.1+).
-- **Content safety:** educational disclaimer in onboarding and in the consent flow. A crisis-resources screen (988) is reachable from settings.
+- **Content safety:** educational disclaimer in onboarding, in More and in the consent flow; the Terms of Use say the app is not for emergencies. No crisis-line screen in the app (removed 2026-12-08).
 - **Crashlytics:** no user IDs, emails or names attached.
 
 ---
@@ -508,7 +508,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
-6. **Legal review:** privacy policy, children's privacy notice, email-plus consent flow. The privacy policy must say OPS staff can see account emails and account details for support.
+6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). The privacy policy must say OPS staff can see account emails and account details for support.
 7. **Alex reviews** the drafted exercises, challenges and cues.
 8. **Before v1.1:** a paid Zoom account for the webinars, a monthly schedule and topics, and a short code of conduct for live sessions.
 

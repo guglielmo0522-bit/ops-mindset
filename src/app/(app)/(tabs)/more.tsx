@@ -1,16 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, DeleteAccountButton, IconRow, Screen, ScreenHeader } from '@/components';
-import { CRISIS_RESOURCE, DISCLAIMER } from '@/constants/policy';
+import { DISCLAIMER } from '@/constants/policy';
 import { levelLabel } from '@/content/sports';
 import { deviceAuthMessage, useActiveAthlete, useOpenParentArea } from '@/providers/ActiveAthleteProvider';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
 import { minTouchTarget, palette, useTheme } from '@/theme';
 
-/** More: profile, Commitment, profiles and parent area (parents), support, account. */
+/** More: profile, Commitment, profiles and parent area (parents), account. */
 export default function More() {
   const { spacing, radii } = useTheme();
   const { user, account, adminRole } = useAuth();
@@ -61,12 +61,6 @@ export default function More() {
             <IconRow icon="shield-checkmark" title="Parent area" subtitle="Athletes, consent and your account" onPress={parentArea.open} />
           </>
         ) : null}
-        <IconRow
-          icon="call"
-          title={`Need to talk to someone? ${CRISIS_RESOURCE.phone}`}
-          subtitle={`${CRISIS_RESOURCE.label}: call or text, free, 24/7`}
-          onPress={() => Linking.openURL(`tel:${CRISIS_RESOURCE.phone}`)}
-        />
       </View>
 
       {error ? (
