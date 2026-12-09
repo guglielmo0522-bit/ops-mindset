@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 
 import { AppText, Button, Screen } from '@/components';
 import { ActiveAthleteProvider, useActiveAthlete } from '@/providers/ActiveAthleteProvider';
+import { ReminderScheduler } from '@/providers/ReminderScheduler';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
 import { useTheme } from '@/theme';
@@ -10,6 +11,7 @@ export default function AppLayout() {
   const { user } = useAuth();
   return (
     <ActiveAthleteProvider key={user?.uid}>
+      <ReminderScheduler />
       <AppStack />
     </ActiveAthleteProvider>
   );
@@ -56,6 +58,7 @@ function AppStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="commitment" options={{ presentation: 'modal' }} />
         <Stack.Screen name="tool/[id]" />
+        <Stack.Screen name="reminders" />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={isParent && parentUnlocked}>

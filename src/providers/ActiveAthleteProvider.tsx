@@ -20,6 +20,8 @@ interface ActiveAthleteState {
   /** undefined while loading */
   athletes: WithId<AthleteDoc>[] | undefined;
   activeAthlete: WithId<AthleteDoc> | null;
+  /** Profiles used on this device (reminders are scheduled for these). Teens and adults: their own. */
+  deviceAthletes: WithId<AthleteDoc>[];
   ready: boolean;
   parentUnlocked: boolean;
   /** The device has no passcode, so profiles can't be protected. Shown as a warning to the parent. */
@@ -34,6 +36,7 @@ interface ActiveAthleteState {
 const ActiveAthleteContext = createContext<ActiveAthleteState | null>(null);
 
 const storageKey = (uid: string) => `ops.activeAthlete.${uid}`;
+const deviceProfilesKey = (uid: string) => `ops.deviceProfiles.${uid}`;
 
 export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
   const { user, account } = useAuth();
@@ -44,6 +47,7 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
   const [parentUnlocked, setParentUnlocked] = useState(false);
   const [deviceUnlocked, setDeviceUnlocked] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [deviceProfileIds, setDeviceProfileIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!uid) return;
@@ -62,6 +66,13 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
     SecureStore.getItemAsync(storageKey(uid))
       .then((id) => setActiveId(id))
       .catch(() => setActiveId(null));
+  }, [uid]);
+
+  useEffect(() => {
+    if (!uid) return;
+    SecureStore.getItemAsync(deviceProfilesKey(uid))
+      .then((raw) => setDeviceProfileIds(raw ? (JSON.parse(raw) as string[]) : []))
+      .catch(() => setDeviceProfileIds([]));
   }, [uid]);
 
   useEffect(() => {
@@ -112,11 +123,24 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
       if (isAllowed(result)) {
         setParentUnlocked(false);
         persist(athleteId);
+        // Remember that this profile trains on this device, so its reminders are scheduled here.
+        setDeviceProfileIds((ids) => {
+          if (ids.includes(athleteId)) return ids;
+          const next = [...ids, athleteId];
+          if (uid) SecureStore.setItemAsync(deviceProfilesKey(uid), JSON.stringify(next)).catch(() => undefined);
+          return next;
+        });
       }
       return result;
     },
-    [persist],
+    [persist, uid],
   );
+
+  const deviceAthletes = useMemo(() => {
+    if (!athletes) return [];
+    if (!isParent) return athletes.filter((a) => a.kind !== 'child');
+    return athletes.filter((a) => deviceProfileIds.includes(a.id) || a.id === activeAthlete?.id);
+  }, [athletes, isParent, deviceProfileIds, activeAthlete]);
 
   const leaveAthlete = useCallback(async () => {
     const result = await confirmDeviceOwner('Confirm it’s you to switch profiles');
@@ -136,6 +160,7 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
     () => ({
       athletes,
       activeAthlete,
+      deviceAthletes,
       ready: athletes !== undefined && (!isParent || activeId !== undefined),
       parentUnlocked,
       deviceUnlocked,
@@ -145,7 +170,7 @@ export function ActiveAthleteProvider({ children }: { children: ReactNode }) {
       unlockParentArea,
       lockParentArea,
     }),
-    [athletes, activeAthlete, activeId, isParent, parentUnlocked, deviceUnlocked, loadError, selectAthlete, leaveAthlete, unlockParentArea, lockParentArea],
+    [athletes, activeAthlete, deviceAthletes, activeId, isParent, parentUnlocked, deviceUnlocked, loadError, selectAthlete, leaveAthlete, unlockParentArea, lockParentArea],
   );
 
   return <ActiveAthleteContext.Provider value={value}>{children}</ActiveAthleteContext.Provider>;

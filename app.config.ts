@@ -85,6 +85,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Face ID / Touch ID / passcode for switching profiles and opening the parent area.
     ['expo-local-authentication', { faceIDPermission: 'OPS Mindset uses Face ID so only you can switch athlete profiles or open the parent area.' }],
     'expo-secure-store',
+    // Local reminders only: no push notifications, so no push entitlement (PLAN.md: no server push).
+    ['expo-notifications', { enableRemoteNotifications: false, color: '#F7901E' }],
     ...(googleSignInReady ? ['@react-native-google-signin/google-signin'] : []),
   ],
   experiments: {

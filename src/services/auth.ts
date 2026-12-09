@@ -17,6 +17,7 @@ import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 
 import { auth } from '@/lib/firebase';
+import { cancelAllReminders } from '@/services/reminders';
 import type { AdminRole } from '@/types';
 import { normalizeEmail } from '@/utils/validation';
 
@@ -108,6 +109,7 @@ export async function signInWithGoogle(): Promise<User | null> {
 // ---------- Session ----------
 
 export async function signOut(): Promise<void> {
+  await cancelAllReminders(); // This device stops reminding the account's profiles
   if (isGoogleSignInConfigured) {
     try {
       const { GoogleSignin } = await google();
