@@ -164,5 +164,11 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+
+    // ---------- adminAuditLog/{eventId} (Cloud Functions write; owner reads) ----------
+    match /adminAuditLog/{eventId} {
+      allow read: if signedIn() && request.auth.token.get('role', '') == 'owner';
+      allow write: if false;
+    }
   }
 }

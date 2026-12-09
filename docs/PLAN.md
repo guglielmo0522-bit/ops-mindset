@@ -192,6 +192,7 @@ Defined once in `src/theme/` and used by every component.
 
 ### Admin screen (owner and admins only)
 - **Owner** (Alex) grants and removes admin access. **Admins** have full content tools but can't manage admins.
+- **Roles (built 2026-12-09):** the owner role goes to the account whose verified email matches `OWNER_EMAIL` (Cloud Functions setting; Alex in production) the first time it signs in. The owner adds or removes admins by email in More → Admin; removing someone signs them out everywhere. Every role change is written to `adminAuditLog`. The dev project uses a test account as owner.
 - **Generate drafts:** choose count and topic. A Cloud Function sends the book text to OpenAI and saves results as `draft` tips. Never uses athlete data.
 - **Review queue:** filter by topic and status; approve one, selected or all; edit, reject, re-tag; write tips by hand
 - **Library view:** approved count, how many remain before repeats, topic balance

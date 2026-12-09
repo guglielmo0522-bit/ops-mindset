@@ -25,7 +25,7 @@ export default function AppLayout() {
  */
 function AppStack() {
   const { colors } = useTheme();
-  const { account } = useAuth();
+  const { account, adminRole } = useAuth();
   const { ready, activeAthlete, parentUnlocked, loadError } = useActiveAthlete();
   const isParent = account?.accountType === 'parent';
   const teenLocked = account?.accountType === 'teen' && account.linkStatus !== 'approved';
@@ -61,6 +61,9 @@ function AppStack() {
         <Stack.Screen name="reminders" />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
+      <Stack.Protected guard={!!adminRole}>
+        <Stack.Screen name="admin" />
+      </Stack.Protected>
       <Stack.Protected guard={isParent && parentUnlocked}>
         <Stack.Screen name="parent" />
         <Stack.Screen name="add-child" />

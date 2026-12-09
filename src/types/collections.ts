@@ -8,6 +8,8 @@ export const COLLECTIONS = {
   teenLinkCodes: 'teenLinkCodes',
   tips: 'tips',
   admins: 'admins',
+  /** Sensitive admin actions (roles granted, user exports). Written by functions; read by the owner. */
+  adminAuditLog: 'adminAuditLog',
   /** Outbox read by the Firebase Trigger Email extension. Server-only. */
   mail: 'mail',
 } as const;

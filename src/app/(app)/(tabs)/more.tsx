@@ -56,6 +56,14 @@ export default function More() {
       <View style={{ gap: spacing.sm }}>
         <IconRow icon="document-text" title="My Mental Game Commitment" onPress={() => router.push('/commitment')} />
         <IconRow icon="notifications" title="Reminders" subtitle="Confidence Bank, refocus, pre-game and more" onPress={() => router.push('/reminders')} />
+        {adminRole ? (
+          <IconRow
+            icon="key"
+            title="Admin"
+            subtitle={adminRole === 'owner' ? 'Owner tools and admin access' : 'Admin tools'}
+            onPress={() => router.push('/admin')}
+          />
+        ) : null}
         {isParent ? (
           <>
             <IconRow icon="people" title="Switch profile" subtitle="Needs Face ID or your passcode" onPress={switchProfile} />

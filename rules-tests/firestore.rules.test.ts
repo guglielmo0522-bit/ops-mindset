@@ -367,4 +367,11 @@ describe('tips and admins', () => {
     await assertFails(setDoc(doc(as('owner1', { role: 'owner' }), 'admins/x'), { role: 'admin' }));
     await assertFails(setDoc(doc(as('adult1'), 'admins/adult1'), { role: 'owner' }));
   });
+
+  it('shows the audit log to the owner only, and no one can write it', async () => {
+    await assertSucceeds(getDoc(doc(as('owner1', { role: 'owner' }), 'adminAuditLog/e1')));
+    await assertFails(getDoc(doc(as('admin1', { role: 'admin' }), 'adminAuditLog/e1')));
+    await assertFails(getDoc(doc(as('adult1'), 'adminAuditLog/e1')));
+    await assertFails(setDoc(doc(as('owner1', { role: 'owner' }), 'adminAuditLog/e2'), { action: 'admin_granted' }));
+  });
 });

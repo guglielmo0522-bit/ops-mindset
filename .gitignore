@@ -54,3 +54,6 @@ coverage/
 
 # Generated copy of src/types for Cloud Functions
 functions/src/shared/
+
+# Functions defaults (not secret); project overrides in functions/.env.<projectId> stay ignored
+!functions/.env

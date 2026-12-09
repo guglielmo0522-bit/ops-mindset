@@ -1,7 +1,9 @@
 import { onAuthStateChanged, type User } from '@react-native-firebase/auth';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { OWNER_EMAILS } from '@/constants/app';
 import { createAccount, watchAccount, type AccountChoice } from '@/services/accounts';
+import { claimOwnerRole } from '@/services/admin';
 import { getAdminRole, needsEmailVerification, refreshEmailVerified } from '@/services/auth';
 import { auth } from '@/lib/firebase';
 import type { AdminRole, UserDoc } from '@/types';
@@ -20,6 +22,8 @@ interface AuthState {
   signUpIntent: SignUpIntent | null;
   setSignUpIntent: (intent: SignUpIntent | null) => void;
   refreshVerification: () => Promise<boolean>;
+  /** Re-reads the role after it changes on the server. */
+  refreshAdminRole: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -62,6 +66,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => setAccountError('We couldn’t finish creating your account. Please try again.'));
   }, [user, account, signUpIntent]);
 
+  // The owner account gets its role the first time it signs in with a verified email.
+  useEffect(() => {
+    const email = user?.email?.toLowerCase();
+    if (!user || !emailVerified || adminRole === 'owner' || !email || !OWNER_EMAILS.includes(email)) return;
+    claimOwnerRole()
+      .then(() => getAdminRole(user, true))
+      .then(setAdminRole)
+      .catch(() => {
+        // Offline or not configured on the server; tried again at the next sign-in.
+      });
+  }, [user, emailVerified, adminRole]);
+
+  const refreshAdminRole = useCallback(async () => {
+    if (user) setAdminRole(await getAdminRole(user, true).catch(() => null));
+  }, [user]);
+
   const refreshVerification = useCallback(async () => {
     const ok = await refreshEmailVerified();
     setEmailVerified(ok);
@@ -79,8 +99,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUpIntent,
       setSignUpIntent,
       refreshVerification,
+      refreshAdminRole,
     }),
-    [initializing, user, emailVerified, adminRole, account, accountError, signUpIntent, refreshVerification],
+    [initializing, user, emailVerified, adminRole, account, accountError, signUpIntent, refreshVerification, refreshAdminRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

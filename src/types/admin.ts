@@ -33,6 +33,18 @@ export interface TipHistoryEvent {
   after?: Partial<Pick<TipDoc, 'text' | 'topic' | 'status'>>;
 }
 
+export type AdminAuditAction = 'owner_claimed' | 'admin_granted' | 'admin_revoked';
+
+/** adminAuditLog/{eventId} — written only by Cloud Functions; readable by the owner. */
+export interface AdminAuditEvent {
+  action: AdminAuditAction;
+  byUid: string;
+  byEmail: string;
+  targetUid?: string;
+  targetEmail?: string;
+  at: TimestampLike;
+}
+
 /** admins/{uid} — listing mirror for the owner screen; the real permission is the custom claim. */
 export interface AdminDoc {
   email: string;

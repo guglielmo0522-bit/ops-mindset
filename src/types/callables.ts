@@ -9,6 +9,8 @@ export const CALLABLES = {
   approveTeenLink: 'approveTeenLink',
   declineTeenLink: 'declineTeenLink',
   exportData: 'exportData',
+  claimOwnerRole: 'claimOwnerRole',
+  setAdminRole: 'setAdminRole',
 } as const;
 
 /** A verified parent adds an under-13 athlete and gives "email plus" consent in one step. */
@@ -107,6 +109,27 @@ export interface DataExport {
 export interface ExportDataResponse {
   fileName: string;
   export: DataExport;
+}
+
+/**
+ * The configured owner (Alex) claims the owner role after signing in with a verified email.
+ * Any other caller is refused. Safe to call again.
+ */
+export type ClaimOwnerRoleRequest = Record<string, never>;
+
+export interface ClaimOwnerRoleResponse {
+  role: 'owner';
+}
+
+/** Owner only: give or take away admin access for the account with this email. */
+export interface SetAdminRoleRequest {
+  email: string;
+  grant: boolean;
+}
+
+export interface SetAdminRoleResponse {
+  uid: string;
+  role: 'admin' | null;
 }
 
 /** Limits shared by the app form and the server check. */
