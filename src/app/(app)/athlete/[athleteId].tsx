@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { AppText, Button, Screen } from '@/components';
+import { AppText, Button, ExportDataButton, Screen } from '@/components';
 import { callableErrorMessage, watchAthlete, watchConsent, withdrawChildConsent } from '@/services/family';
 import type { AthleteDoc, ConsentDoc, WithId } from '@/types';
 import { fromLocalDate } from '@/utils/dates';
@@ -60,6 +60,7 @@ export default function AthleteManage() {
               {error}
             </AppText>
           ) : null}
+          {athlete.kind !== 'teen' ? <ExportDataButton athleteId={athlete.id} label={`Export ${name}’s data`} /> : null}
           {athlete.kind === 'child' ? (
             <Button label="Withdraw consent" variant="destructive" onPress={confirmWithdraw} loading={busy} />
           ) : null}

@@ -15,7 +15,8 @@ setGlobalOptions({
 });
 
 export { deleteAccount } from './account/index.js';
+export { exportData } from './export/index.js';
 export { addChildProfile, sendConsentFollowUps, withdrawChildConsent } from './consent/index.js';
 export { approveTeenLink, declineTeenLink, requestTeenLink } from './teenLinks/index.js';
 
-// Still to come: roles (owner/admin), data export, tip drafting (OpenAI).
+// Still to come: roles (owner/admin), tip drafting (OpenAI).

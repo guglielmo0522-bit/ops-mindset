@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, DeleteAccountButton, ProfileCard, Screen, TeenRequests } from '@/components';
+import { AppText, Button, DeleteAccountButton, ExportDataButton, ProfileCard, Screen, TeenRequests } from '@/components';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
@@ -25,6 +25,7 @@ export default function ParentHome() {
       footer={
         <>
           <Button label="Done" onPress={lockParentArea} />
+          <ExportDataButton label="Export all data" />
           <Button label="Sign out" variant="outline" onPress={() => signOut()} />
           <DeleteAccountButton isParent />
         </>

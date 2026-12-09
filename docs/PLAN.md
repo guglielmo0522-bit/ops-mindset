@@ -187,7 +187,8 @@ Defined once in `src/theme/` and used by every component.
 
 ### Parent area
 - Manage under-13 profiles (full view), approve and view linked teens (progress only)
-- Consent status, withdraw consent, export data (JSON emailed or shared from the device), delete a profile or the whole account
+- Consent status, withdraw consent, export data, delete a profile or the whole account
+- **Data export (built 2026-12-08):** a JSON file opened in the share sheet (save to Files, AirDrop, or email it yourself). Parents export one child's profile or the whole account; teens and adults export their own account from More. A linked teen's data is never in a parent's export. Emailing the file waits until app email is set up.
 
 ### Admin screen (owner and admins only)
 - **Owner** (Alex) grants and removes admin access. **Admins** have full content tools but can't manage admins.

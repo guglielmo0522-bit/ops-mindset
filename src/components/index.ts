@@ -7,6 +7,7 @@ export * from './ChoiceChips';
 export * from './ComingSoon';
 export * from './CommitmentText';
 export * from './DeleteAccountButton';
+export * from './ExportDataButton';
 export * from './HeroCard';
 export * from './IconBadge';
 export * from './IconRow';

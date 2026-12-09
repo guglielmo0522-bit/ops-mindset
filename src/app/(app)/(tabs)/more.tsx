@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, DeleteAccountButton, IconRow, Screen, ScreenHeader } from '@/components';
+import { AppText, Button, Card, DeleteAccountButton, ExportDataButton, IconRow, Screen, ScreenHeader } from '@/components';
 import { DISCLAIMER } from '@/constants/policy';
 import { levelLabel } from '@/content/sports';
 import { deviceAuthMessage, useActiveAthlete, useOpenParentArea } from '@/providers/ActiveAthleteProvider';
@@ -79,6 +79,7 @@ export default function More() {
             {user?.email}
             {adminRole ? ` · ${adminRole}` : ''}
           </AppText>
+          <ExportDataButton />
           <Button label="Sign out" variant="outline" onPress={() => signOut()} />
           <DeleteAccountButton />
         </View>

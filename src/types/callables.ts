@@ -8,6 +8,7 @@ export const CALLABLES = {
   requestTeenLink: 'requestTeenLink',
   approveTeenLink: 'approveTeenLink',
   declineTeenLink: 'declineTeenLink',
+  exportData: 'exportData',
 } as const;
 
 /** A verified parent adds an under-13 athlete and gives "email plus" consent in one step. */
@@ -67,6 +68,45 @@ export interface DeclineTeenLinkRequest {
 
 export interface DeclineTeenLinkResponse {
   declined: true;
+}
+
+/**
+ * A copy of the caller's data (privacy right of access; COPPA parental review).
+ * No athleteId: the whole account. With athleteId: one profile the caller owns, such as an under-13 child.
+ * Linked teens' data is never included in a parent's export.
+ */
+export interface ExportDataRequest {
+  athleteId?: string;
+}
+
+/** Firestore values made JSON-safe: timestamps become ISO 8601 strings. */
+export type ExportedRecord = { id: string } & Record<string, unknown>;
+
+export interface ExportedAthlete {
+  id: string;
+  profile: Record<string, unknown>;
+  /** Under-13 profiles: the parent's consent record. */
+  consent?: Record<string, unknown>;
+  /** Training data by collection name, for example reminders, goals, reflections. */
+  data: Record<string, ExportedRecord[]>;
+}
+
+export interface DataExport {
+  format: 'ops-mindset-export';
+  version: 1;
+  exportedAt: string;
+  scope: 'account' | 'athlete';
+  account?: Record<string, unknown>;
+  athletes: ExportedAthlete[];
+  /** Account exports: consent records for children whose profiles were already deleted. */
+  pastConsents?: ExportedRecord[];
+  /** Account exports: teen link invites sent (teen) or approved (parent). */
+  teenLinks?: ExportedRecord[];
+}
+
+export interface ExportDataResponse {
+  fileName: string;
+  export: DataExport;
 }
 
 /** Limits shared by the app form and the server check. */
