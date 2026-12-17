@@ -46,6 +46,7 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 12 | **Live monthly webinars (OPS Pro, v1.1, added 2026-12-07):** Pro users register in the app for a monthly live webinar with Q&A and discussion, run in **Zoom** and joined from the app. Open to Pro adults, parents and teens (13–17, linked parent notified); under-13 athletes don't join live. Recordings go to a Pro replay library. One-tap registration with on-device reminders. |
 | 13 | **One Pro release (2026-12-07):** everything after v1.0 (the former v1.1, v1.2, v1.3 and v2.0 items) ships together as **OPS Pro (v1.1)** under one subscription price. Club licenses give a club's athletes Pro through club codes. |
 | 14 | **Look and feel (2026-12-07):** always the dark navy "game day" look (no light mode), matching the OPS screen preview and website colors; tabs **Home · Train · Tools · Progress · More** (Tools = Confidence Bank, Refocus Center, Pre-Game Prep, Post-Game Analysis, Performance Goals; More = profile, Commitment, switch profile, parent area, account); brand-gradient placeholders until OPS supplies licensed photos; no 30-day program in v1.0. |
+| 15 | **App Store account (2026-12-17):** the iOS app is published from the developer's **individual** Apple Developer account, so the App Store shows the developer's name as the seller. The privacy policy and support details still name Optimal Performance Solutions. |
 
 ---
 
@@ -468,7 +469,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 | Resend | Consent and link emails | 3,000/month, 100/day | $0 |
 | OpenAI API | Admin tip drafting | Pay per use | A few dollars per few hundred tips |
 | Zoom (v1.1) | Live Pro webinars, Q&A, cloud recordings | Free plan limits meetings to 40 minutes | A paid Zoom plan on Alex's account (Pro for up to 100 attendees, or the Webinars add-on for larger audiences); check current pricing when v1.1 starts |
-| Apple Developer Program | iOS publishing | — | $99/year (owner already has an account) |
+| Apple Developer Program | iOS publishing | — | $99/year (developer's individual account, decision 15) |
 | Google Play Console | Android publishing | — | $25 one time |
 | GitHub | Private repo | Free | $0 |
 
@@ -506,7 +507,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 
 ## Owner Action Items (start now; some take weeks)
 1. **Google Play developer account as an organization** (Optimal Performance Solutions). It needs a free **D-U-N-S number**, which can take up to 30 days. Personal accounts created after November 2023 must run a 14-day closed test with at least 12 testers before going to production.
-2. **Apple Developer account:** confirm it's enrolled as the organization, so "Optimal Performance Solutions" shows as the seller.
+2. ~~Apple Developer account as the organization~~ Not needed: the app is published from the developer's individual Apple account (decision 15).
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
