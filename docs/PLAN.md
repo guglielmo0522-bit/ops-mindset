@@ -406,7 +406,7 @@ ops-mindset/
 - Scaffold the Expo app; Git; set up the dev Firebase project; EAS; first development builds on iPhone and Android
 - Design system (`src/theme`), fonts, core components, light and dark themes, Practice and Game looks
 - App icon and splash screen (needs the logo file)
-- Draft the six exercises, six challenges, cues and multi-sport examples from the book into `src/content/` **for Alex's review**
+- Draft the six exercises, six challenges, cues and multi-sport examples from the book into `src/content/`; **reviewed by Alex 2026-12-17**
 - Draft the privacy policy and children's privacy notice (with legal review)
 - **Owner tasks:** Google Play developer account, D-U-N-S number, Resend account, OpenAI API key, logo files
 
@@ -511,7 +511,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
 6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). The privacy policy must say OPS staff can see account emails and account details for support.
-7. **Alex reviews** the drafted exercises, challenges and cues.
+7. ~~**Alex reviews** the drafted exercises, challenges and cues.~~ Done 2026-12-17.
 8. **Before v1.1:** a paid Zoom account for the webinars, a monthly schedule and topics, and a short code of conduct for live sessions.
 
 ---
