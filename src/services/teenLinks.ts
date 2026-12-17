@@ -1,7 +1,7 @@
 import { collection, onSnapshot, query, where } from '@react-native-firebase/firestore';
 import { httpsCallable } from '@react-native-firebase/functions';
 
-import { db, functions } from '@/lib/firebase';
+import { db, functions, LOCAL_TIMES } from '@/lib/firebase';
 import {
   CALLABLES,
   COLLECTIONS,
@@ -31,7 +31,7 @@ export function watchMyLatestTeenLink(uid: string, onChange: (link: WithId<TeenL
   return onSnapshot(
     q,
     (snap) => {
-      const links = snap.docs.map((d) => ({ id: d.id, ...(d.data() as TeenLinkDoc) }));
+      const links = snap.docs.map((d) => ({ id: d.id, ...(d.data(LOCAL_TIMES) as TeenLinkDoc) }));
       links.sort((a, b) => (b.createdAt?.seconds ?? Infinity) - (a.createdAt?.seconds ?? Infinity));
       const latest = links[0] ?? null;
       const lapsed = latest?.status === 'pending' && latest.expiresAt && latest.expiresAt.toDate().getTime() <= Date.now();
@@ -67,7 +67,7 @@ export function watchTeenRequests(email: string, onChange: (links: WithId<TeenLi
       const now = Date.now();
       onChange(
         snap.docs
-          .map((d) => ({ id: d.id, ...(d.data() as TeenLinkDoc) }))
+          .map((d) => ({ id: d.id, ...(d.data(LOCAL_TIMES) as TeenLinkDoc) }))
           .filter((l) => !l.expiresAt || l.expiresAt.toDate().getTime() > now),
       );
     },
@@ -80,7 +80,7 @@ export function watchLinkedTeens(uid: string, onChange: (teens: WithId<AthleteDo
   const q = query(collection(db, COLLECTIONS.athletes), where('parentUid', '==', uid), where('kind', '==', 'teen'));
   return onSnapshot(
     q,
-    (snap) => onChange(snap.docs.map((d) => ({ id: d.id, ...(d.data() as AthleteDoc) }))),
+    (snap) => onChange(snap.docs.map((d) => ({ id: d.id, ...(d.data(LOCAL_TIMES) as AthleteDoc) }))),
     () => onChange([]),
   );
 }

@@ -3,7 +3,7 @@ import { doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase
 import { httpsCallable } from '@react-native-firebase/functions';
 
 import type { AgeBand } from '@/constants/policy';
-import { db, functions } from '@/lib/firebase';
+import { db, functions, LOCAL_TIMES } from '@/lib/firebase';
 import { signOut } from '@/services/auth';
 import {
   CALLABLES,
@@ -56,7 +56,7 @@ export function watchAccount(uid: string, onChange: (account: UserDoc | null) =>
     doc(db, paths.user(uid)),
     { includeMetadataChanges: true },
     (snap) => {
-      if (snap.exists()) onChange(snap.data() as UserDoc);
+      if (snap.exists()) onChange(snap.data(LOCAL_TIMES) as UserDoc);
       else if (!snap.metadata.fromCache) onChange(null);
     },
     onError,

@@ -455,7 +455,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 - **Live monthly webinars** with Q&A and a **replay library** (feature N)
 - **Audio:** 3–5 visualization tracks plus more audio (video lessons removed 2026-12-07)
 - **Advanced analytics**
-- **AI Performance Coach** with safety guardrails. Needs its own design for minors: which ages can use it, what data it sees, crisis handling (988), and parent visibility for teens and under-13 profiles.
+- **AI Performance Coach** with safety guardrails. Needs its own design for minors: which ages can use it, what data it sees, and parent visibility for teens and under-13 profiles.
 - **Club licenses and coach view:** clubs buy Pro for their athletes through club codes; coaches see team progress. Needs consent design: what a coach may see (progress only, like a teen's parent), and parent consent for under-13 athletes.
 - **Scale:** this is a much larger release than v1.0. Plan it as its own phased project after launch, with internal milestones, while shipping to users together.
 ---

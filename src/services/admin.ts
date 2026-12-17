@@ -1,7 +1,7 @@
 import { collection, onSnapshot, orderBy, query } from '@react-native-firebase/firestore';
 import { httpsCallable } from '@react-native-firebase/functions';
 
-import { db, functions } from '@/lib/firebase';
+import { db, functions, LOCAL_TIMES } from '@/lib/firebase';
 import {
   CALLABLES,
   COLLECTIONS,
@@ -28,7 +28,7 @@ export function watchAdmins(onChange: (admins: WithId<AdminDoc>[]) => void) {
   return onSnapshot(
     query(collection(db, COLLECTIONS.admins), orderBy('grantedAt')),
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as AdminDoc) }));
+      const list = snap.docs.map((d) => ({ id: d.id, ...(d.data(LOCAL_TIMES) as AdminDoc) }));
       onChange([...list.filter((a) => a.role === 'owner'), ...list.filter((a) => a.role !== 'owner')]);
     },
     () => onChange([]),

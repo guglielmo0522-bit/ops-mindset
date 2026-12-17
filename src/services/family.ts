@@ -2,7 +2,7 @@ import { collection, doc, onSnapshot, query, where } from '@react-native-firebas
 import { httpsCallable } from '@react-native-firebase/functions';
 
 import { CONSENT } from '@/constants/policy';
-import { db, functions } from '@/lib/firebase';
+import { db, functions, LOCAL_TIMES } from '@/lib/firebase';
 import {
   CALLABLES,
   COLLECTIONS,
@@ -48,7 +48,7 @@ export function watchOwnedAthletes(
   return onSnapshot(
     q,
     (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as AthleteDoc) }));
+      const list = snap.docs.map((d) => ({ id: d.id, ...(d.data(LOCAL_TIMES) as AthleteDoc) }));
       list.sort((a, b) => a.displayName.localeCompare(b.displayName));
       onChange(list);
     },
@@ -58,24 +58,29 @@ export function watchOwnedAthletes(
 
 export function watchAthlete(athleteId: string, onChange: (athlete: WithId<AthleteDoc> | null) => void) {
   return onSnapshot(doc(db, paths.athlete(athleteId)), (snap) =>
-    onChange(snap.exists() ? { id: snap.id, ...(snap.data() as AthleteDoc) } : null),
+    onChange(snap.exists() ? { id: snap.id, ...(snap.data(LOCAL_TIMES) as AthleteDoc) } : null),
   );
 }
 
 export function watchConsent(consentId: string, onChange: (consent: ConsentDoc | null) => void) {
   return onSnapshot(doc(db, COLLECTIONS.consents, consentId), (snap) =>
-    onChange(snap.exists() ? (snap.data() as ConsentDoc) : null),
+    onChange(snap.exists() ? (snap.data(LOCAL_TIMES) as ConsentDoc) : null),
   );
 }
 
 const SERVER_MESSAGE_CODES = ['invalid-argument', 'permission-denied', 'failed-precondition', 'resource-exhausted', 'not-found'];
+
+/** The native SDKs report some dropped connections as 'internal' with the system's network message. */
+function isNetworkError(message?: string): boolean {
+  return !!message && /offline|network|internet|connection|timed out|could not connect/i.test(message);
+}
 
 /** Friendly message for a failed callable. Our own server messages are written for people, so show them. */
 export function callableErrorMessage(e: unknown): string {
   const err = e as { code?: string; message?: string };
   const code = (err.code ?? '').replace(/^functions\//, '');
   if (SERVER_MESSAGE_CODES.includes(code) && err.message) return err.message;
-  if (code === 'unavailable' || code === 'deadline-exceeded') {
+  if (code === 'unavailable' || code === 'deadline-exceeded' || isNetworkError(err.message)) {
     return 'You need an internet connection for this. Try again when you’re back online.';
   }
   return 'Something went wrong. Please try again.';

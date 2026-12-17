@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { db } from '@/lib/firebase';
+import { db, LOCAL_TIMES } from '@/lib/firebase';
 import { paths, type ReminderDoc, type ReminderSchedule, type ReminderType, type WithId } from '@/types';
 import { planNotifications, type TriggerSpec } from '@/utils/reminders';
 
@@ -35,7 +35,7 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 export function watchReminders(athleteId: string, onChange: (reminders: WithId<ReminderDoc>[]) => void) {
   return onSnapshot(
     collection(db, paths.athleteCollection(athleteId, 'reminders')),
-    (snap) => onChange(snap.docs.map((d) => ({ id: d.id, ...(d.data() as ReminderDoc) }))),
+    (snap) => onChange(snap.docs.map((d) => ({ id: d.id, ...(d.data(LOCAL_TIMES) as ReminderDoc) }))),
     () => onChange([]),
   );
 }
