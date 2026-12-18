@@ -512,7 +512,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
-6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). Business name, address, phone and New York law filled in 2026-12-18; still open: retention periods, arbitration or courts, and the effective date. The privacy policy must say OPS staff can see account emails and account details for support.
+6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). Business name, address, phone and New York law (the LLC is a New York LLC) filled in 2026-12-18; inactive under-13 profiles are deleted after 24 months. Still open: retention for inactive accounts and consent records, arbitration or courts, and the effective date. The privacy policy must say OPS staff can see account emails and account details for support.
 7. ~~**Alex reviews** the drafted exercises, challenges and cues.~~ Done 2026-12-17: approved with no changes.
 8. **Before v1.1:** a paid Zoom account for the webinars, a monthly schedule and topics, and a short code of conduct for live sessions.
 
