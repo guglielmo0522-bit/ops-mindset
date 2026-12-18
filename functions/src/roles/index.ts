@@ -23,7 +23,7 @@ import {
 import { ownerEmails, parseSetAdminRoleRequest } from './logic.js';
 
 const OWNER_EMAIL = defineString('OWNER_EMAIL', {
-  default: 'alex@optimalperformancesolutions.com',
+  default: 'optimalperformance.info@gmail.com',
   description: 'Email of the account that becomes the app owner. Comma-separated for more than one.',
 });
 

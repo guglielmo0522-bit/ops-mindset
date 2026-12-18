@@ -1,6 +1,6 @@
 /**
  * End-to-end: the configured owner claims the owner role, then gives and removes admin access.
- * The emulator uses the default OWNER_EMAIL (Alex's address).
+ * The emulator uses the default OWNER_EMAIL from functions/.env.
  */
 import { signOut } from 'firebase/auth';
 import { collection, getDocs } from 'firebase/firestore';
@@ -9,7 +9,7 @@ import { adminList, callable, env, errorCode, signInVerified, signUp, useEmulato
 
 useEmulators();
 
-const OWNER = 'alex@optimalperformancesolutions.com';
+const OWNER = 'optimalperformance.info@gmail.com';
 const claimOwner = callable<Record<string, never>, { role: 'owner' }>('claimOwnerRole');
 const setAdmin = callable<{ email: string; grant: boolean }, { uid: string; role: 'admin' | null }>('setAdminRole');
 

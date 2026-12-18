@@ -76,7 +76,7 @@ const escapeHtml = (s: string) =>
 /** Builds text and HTML bodies from paragraphs; `notice` appends the full children's privacy notice. */
 function compose(subject: string, paragraphs: string[], notice: boolean): MailMessage {
   const sections = notice ? CHILD_PRIVACY_NOTICE : [];
-  const signOff = `— The OPS Mindset team, ${NOTICE_CONTACT.company}`;
+  const signOff = `— The OPS Mindset team, ${NOTICE_CONTACT.company}, ${NOTICE_CONTACT.address}`;
   const text = [
     ...paragraphs,
     ...sections.map((s) => `${s.heading}\n${s.body}`),

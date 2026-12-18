@@ -76,7 +76,7 @@ export function parentInviteEmail(teenName: string, code: string): MailMessage {
     `To approve: open OPS Mindset, sign in or create a parent account, then go to Parent area. If you use this email address, the request is waiting there. If you use a different one, tap “Enter a code” and type: ${code}`,
     `This invite expires in ${days} days. If you don’t know ${teenName} or didn’t expect this, you can ignore this email.`,
   ];
-  const signOff = `— The OPS Mindset team, ${NOTICE_CONTACT.company}`;
+  const signOff = `— The OPS Mindset team, ${NOTICE_CONTACT.company}, ${NOTICE_CONTACT.address}`;
   return {
     subject: `${teenName} asked to link OPS Mindset to you`,
     text: [...paragraphs, signOff].join('\n\n'),

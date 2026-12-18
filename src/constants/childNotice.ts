@@ -9,7 +9,9 @@
  */
 
 export const NOTICE_CONTACT = {
-  company: 'Optimal Performance Solutions',
+  company: 'Optimal Performance Solutions LLC',
+  address: '36 Brookside Place, New Rochelle, NY 10801',
+  phone: '914-733-5350',
   email: 'optimalperformance.info@gmail.com',
 } as const;
 
@@ -21,7 +23,7 @@ export interface NoticeSection {
 export const CHILD_PRIVACY_NOTICE: readonly NoticeSection[] = [
   {
     heading: 'Who we are',
-    body: `OPS Mindset is run by ${NOTICE_CONTACT.company}. Contact us at ${NOTICE_CONTACT.email} with any question about your child's information.`,
+    body: `OPS Mindset is run by ${NOTICE_CONTACT.company}, ${NOTICE_CONTACT.address}. Contact us at ${NOTICE_CONTACT.email} or ${NOTICE_CONTACT.phone} with any question about your child's information.`,
   },
   {
     heading: 'What we collect',

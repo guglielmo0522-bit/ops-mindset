@@ -30,7 +30,7 @@ export function ageBandFor(age: number): AgeBand {
 /** COPPA "email plus": confirmation email now, follow-up email after a delay. */
 export const CONSENT = {
   method: 'email_plus',
-  noticeVersion: '2026-12-draft', // Bump whenever the children's privacy notice text changes
+  noticeVersion: '2026-12-18-draft', // Bump whenever the children's privacy notice text changes
   followUpDelayHours: 48,
 } as const;
 
