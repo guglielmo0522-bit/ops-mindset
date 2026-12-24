@@ -6,6 +6,7 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
 import { AppText, Button } from '@/components';
 import { gradients, palette, useTheme } from '@/theme';
+import { feedback } from '@/utils/feedback';
 
 /** A full-screen moment: a level-up or a streak milestone. Small saves only get a toast. */
 export type Celebration = { kind: 'level'; level: string } | { kind: 'streak'; days: number };
@@ -39,7 +40,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const celebrate = useCallback(
     (c: Celebration) => {
       // Let the screen that saved close first, so the moment lands on the next one.
-      if (celebrationsOn) setTimeout(() => setCurrent(c), 450);
+      if (celebrationsOn)
+        setTimeout(() => {
+          setCurrent(c);
+          feedback.success();
+        }, 450);
     },
     [celebrationsOn],
   );

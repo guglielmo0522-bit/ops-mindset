@@ -80,3 +80,71 @@ export function celebrationFor(
   const days = streakMilestone(streak.before, streak.after);
   return days ? { kind: 'streak', days } : null;
 }
+
+// ---------------------------------------------------------------- Visuals (step 2)
+
+/** Days worked on before a goal ring closes ("Locked in"). */
+export const LOCKED_IN_DAYS = 5;
+
+export function goalRing(workedOnDays: number): { progress: number; lockedIn: boolean } {
+  return { progress: Math.min(1, workedOnDays / LOCKED_IN_DAYS), lockedIn: workedOnDays >= LOCKED_IN_DAYS };
+}
+
+/** Confidence Bank vault: fills toward the next deposit milestone, then starts the next level. */
+export const VAULT_MILESTONES = [10, 25, 50, 100, 200] as const;
+
+export function vaultFill(deposits: number): { level: number; progress: number; next: number | null } {
+  const n = Math.max(0, deposits);
+  let prev = 0;
+  for (let i = 0; i < VAULT_MILESTONES.length; i++) {
+    const m = VAULT_MILESTONES[i];
+    if (n < m) return { level: i + 1, progress: (n - prev) / (m - prev), next: m };
+    prev = m;
+  }
+  return { level: VAULT_MILESTONES.length + 1, progress: 1, next: null };
+}
+
+/** Mental Fitness gauge: consistency over the last 14 days, 0–100. Effort, not feelings. */
+export function fitnessFor(activeDaysOf14: number): { value: number; label: string } {
+  const value = Math.round((100 * Math.max(0, Math.min(14, activeDaysOf14))) / 14);
+  return { value, label: value >= 70 ? 'Peak form' : value >= 35 ? 'In form' : 'Warming up' };
+}
+
+/**
+ * Athlete Card ratings (40–99, like a sports card). Everyone starts at 40; ratings grow with the work done,
+ * never with results or how the athlete felt.
+ */
+export interface CardInputs {
+  deposits: number;
+  resetsUsed: number;
+  hasRefocusPlan: boolean;
+  mindsetChecks: number;
+  mindsetCorrect: number;
+  reflections: number;
+  tweaksToGoals: number;
+  activeDaysOf14: number;
+}
+
+export interface CardStats {
+  confidence: number;
+  focus: number;
+  mindset: number;
+  growth: number;
+  consistency: number;
+  overall: number;
+}
+
+const rate = (points: number) => Math.max(40, Math.min(99, Math.round(40 + points)));
+
+export function athleteCard(i: CardInputs): CardStats {
+  const accuracy = i.mindsetChecks ? i.mindsetCorrect / i.mindsetChecks : 0;
+  const stats = {
+    confidence: rate(i.deposits * 3),
+    focus: rate(i.resetsUsed * 3 + (i.hasRefocusPlan ? 10 : 0)),
+    mindset: rate(59 * accuracy * Math.min(1, i.mindsetChecks / 5)),
+    growth: rate(i.reflections * 6 + i.tweaksToGoals * 4),
+    consistency: rate((59 * Math.min(14, i.activeDaysOf14)) / 14),
+  };
+  const values = Object.values(stats);
+  return { ...stats, overall: Math.round(values.reduce((a, b) => a + b, 0) / values.length) };
+}

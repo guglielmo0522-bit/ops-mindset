@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card, LevelBar, Screen, ScreenHeader, StatTile } from '@/components';
+import { AppText, AthleteCard, Card, Gauge, LevelBar, Ring, Screen, ScreenHeader, StatTile } from '@/components';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
+import { watchBank } from '@/services/bank';
 import { watchGoals } from '@/services/goals';
 import { watchProgress } from '@/services/progress';
-import { watchRefocusLogs } from '@/services/refocus';
+import { watchFocusPlan, watchRefocusLogs } from '@/services/refocus';
 import { palette, useTheme } from '@/theme';
 import type { GoalDoc, ProgressSummary, RefocusLogDoc, WithId } from '@/types';
 import { toLocalDate } from '@/utils/dates';
+import { athleteCard, fitnessFor } from '@/utils/game';
 import { activeGoals } from '@/utils/goals';
 import { activeInLast, currentStreak, longestStreak, mindsetAccuracy, recentDays } from '@/utils/progress';
 import { refocusStats } from '@/utils/refocus';
@@ -22,11 +24,15 @@ export default function Progress() {
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [goals, setGoals] = useState<WithId<GoalDoc>[]>([]);
   const [logs, setLogs] = useState<WithId<RefocusLogDoc>[]>([]);
+  const [deposits, setDeposits] = useState(0);
+  const [hasPlan, setHasPlan] = useState(false);
   const athleteId = activeAthlete?.id;
 
   useEffect(() => (athleteId ? watchProgress(athleteId, setSummary) : undefined), [athleteId]);
   useEffect(() => (athleteId ? watchGoals(athleteId, setGoals) : undefined), [athleteId]);
   useEffect(() => (athleteId ? watchRefocusLogs(athleteId, setLogs) : undefined), [athleteId]);
+  useEffect(() => (athleteId ? watchBank(athleteId, (e) => setDeposits(e.length)) : undefined), [athleteId]);
+  useEffect(() => (athleteId ? watchFocusPlan(athleteId, (pl) => setHasPlan(!!pl)) : undefined), [athleteId]);
 
   const today = toLocalDate();
   const dates = summary?.activeDates ?? [];
@@ -36,6 +42,17 @@ export default function Progress() {
   const activeCount = activeInLast(dates, today, WINDOW);
   const accuracy = mindsetAccuracy(summary);
   const refocus = refocusStats(logs);
+  const fitness = fitnessFor(activeCount);
+  const card = athleteCard({
+    deposits,
+    resetsUsed: refocus.used,
+    hasRefocusPlan: hasPlan,
+    mindsetChecks: summary?.mindsetChecks ?? 0,
+    mindsetCorrect: summary?.mindsetCorrect ?? 0,
+    reflections: summary?.reflectionsCompleted ?? 0,
+    tweaksToGoals: summary?.tweaksTurnedIntoGoals ?? 0,
+    activeDaysOf14: activeCount,
+  });
 
   const rows: [string, string][] = [
     ['Practice and game sessions', String(summary?.sessionsCompleted ?? 0)],
@@ -49,6 +66,7 @@ export default function Progress() {
     <Screen edges={['top']}>
       <ScreenHeader title="My Progress" subtitle="Track your mental development over time." />
       <LevelBar reps={summary?.reps ?? 0} />
+      {activeAthlete ? <AthleteCard name={activeAthlete.displayName} sport={activeAthlete.sport} reps={summary?.reps ?? 0} stats={card} /> : null}
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <StatTile icon="flame" value={String(streak)} label="Day streak" />
         <StatTile icon="trophy" value={String(best)} label="Best streak" />
@@ -56,10 +74,8 @@ export default function Progress() {
       </View>
 
       <Card>
-        <AppText variant="h3">Consistency</AppText>
-        <AppText variant="bodySmall" color="textSecondary">
-          Active {activeCount} of the last {WINDOW} days
-        </AppText>
+        <AppText variant="h3">Mental Fitness</AppText>
+        <Gauge value={fitness.value} label={fitness.label} caption={`Active ${activeCount} of the last ${WINDOW} days`} />
         <View style={[styles.strip, { gap: 4 }]} accessibilityLabel={`Active ${activeCount} of the last ${WINDOW} days`}>
           {days.map((d) => (
             <View
@@ -83,12 +99,16 @@ export default function Progress() {
           </AppText>
         ) : (
           <>
-            <AppText variant="display" style={{ color: palette.orange }}>
-              {accuracy}%
-            </AppText>
-            <AppText variant="bodySmall" color="textSecondary">
-              Right mindset in {summary?.mindsetCorrect ?? 0} of {summary?.mindsetChecks ?? 0} checks
-            </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
+              <Ring progress={accuracy / 100} size={88} stroke={10}>
+                <AppText variant="h3" style={{ color: palette.orange }}>
+                  {accuracy}%
+                </AppText>
+              </Ring>
+              <AppText variant="bodySmall" color="textSecondary" style={{ flex: 1 }}>
+                Right mindset in {summary?.mindsetCorrect ?? 0} of {summary?.mindsetChecks ?? 0} checks
+              </AppText>
+            </View>
           </>
         )}
       </Card>

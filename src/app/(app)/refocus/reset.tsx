@@ -10,6 +10,7 @@ import { logRefocus, watchFocusPlan } from '@/services/refocus';
 import { gradients, palette, useTheme } from '@/theme';
 import type { FocusPlanDoc } from '@/types';
 import { toLocalDate } from '@/utils/dates';
+import { feedback } from '@/utils/feedback';
 import { resetSteps } from '@/utils/refocus';
 
 /**
@@ -31,6 +32,9 @@ export default function Reset() {
   const done = index >= steps.length;
 
   function next() {
+    // The cue word lands with a firmer tap than the steps before it.
+    if (steps[index + 1]?.key === 'cue') feedback.impact();
+    else feedback.tap();
     setIndex((i) => i + 1);
   }
 

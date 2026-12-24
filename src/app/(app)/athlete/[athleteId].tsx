@@ -2,12 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { AppText, Button, ExportDataButton, Screen } from '@/components';
+import { AppText, AthleteOverview, Button, ExportDataButton, Screen } from '@/components';
 import { callableErrorMessage, watchAthlete, watchConsent, withdrawChildConsent } from '@/services/family';
 import type { AthleteDoc, ConsentDoc, WithId } from '@/types';
 import { fromLocalDate } from '@/utils/dates';
 
-/** Parent area: one athlete profile. Under-13 profiles show consent status and can withdraw consent. */
+/**
+ * Parent area: one athlete profile. Profiles in the parent's account show consent, progress and training details;
+ * a linked teen shows progress only.
+ */
 export default function AthleteManage() {
   const { athleteId } = useLocalSearchParams<{ athleteId: string }>();
   const [athlete, setAthlete] = useState<WithId<AthleteDoc> | null | undefined>(undefined);
@@ -86,9 +89,10 @@ export default function AthleteManage() {
       {athlete.kind === 'teen' ? (
         <AppText>
           {name} has their own login. You see their progress, like streaks and goals completed, but not their journal
-          or reflections. Progress details arrive with the core training features.
+          or reflections.
         </AppText>
       ) : null}
+      <AthleteOverview athleteId={athlete.id} name={name} full={athlete.kind !== 'teen'} />
     </Screen>
   );
 }

@@ -3,13 +3,15 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Screen, ScreenHeader } from '@/components';
+import { AppText, Button, Card, Ring, Screen, ScreenHeader } from '@/components';
 import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { deleteGoal, setGoalStatus, setWorkedOn, watchGoals } from '@/services/goals';
 import { minTouchTarget, palette, useTheme } from '@/theme';
 import type { GoalDoc, WithId } from '@/types';
 import { toLocalDate } from '@/utils/dates';
+import { feedback } from '@/utils/feedback';
+import { goalRing, LOCKED_IN_DAYS } from '@/utils/game';
 import { GOAL_LIMITS, workedOnOn } from '@/utils/goals';
 
 /** Performance Goals (PLAN.md feature C, Ch. 4): active goals, "worked on today", and goals already reached. */
@@ -59,11 +61,16 @@ export default function Goals() {
 
       {achieved.length > 0 ? (
         <>
-          <AppText variant="h2">Reached</AppText>
+          <AppText variant="h2">Trophy case</AppText>
           <View style={{ gap: spacing.sm }}>
             {achieved.map((g) => (
               <Card key={g.id}>
-                <AppText color="textSecondary">{g.goalText}</AppText>
+                <View style={[styles.row, { gap: spacing.sm }]}>
+                  <Ionicons name="trophy" size={18} color={palette.orange} />
+                  <AppText color="textSecondary" style={styles.flex}>
+                    {g.goalText}
+                  </AppText>
+                </View>
                 <AppText variant="caption" color="textMuted">
                   Worked on {g.workedOnDates.length} {g.workedOnDates.length === 1 ? 'day' : 'days'}
                 </AppText>
@@ -82,6 +89,7 @@ function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: strin
   const today = toLocalDate();
   const done = workedOnOn(goal, today);
   const days = goal.workedOnDates.length;
+  const ring = goalRing(days);
 
   function more() {
     Alert.alert(goal.goalText, undefined, [
@@ -104,6 +112,9 @@ function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: strin
   return (
     <Card>
       <View style={[styles.row, { gap: spacing.md }]}>
+        <Ring progress={ring.progress}>
+          {ring.lockedIn ? <Ionicons name="lock-closed" size={20} color={palette.orange} /> : <AppText variant="bodyStrong">{days}</AppText>}
+        </Ring>
         <View style={styles.flex}>
           {goal.outcomeExpectation ? (
             <AppText variant="caption" color="textMuted">
@@ -111,8 +122,8 @@ function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: strin
             </AppText>
           ) : null}
           <AppText variant="bodyStrong">{goal.goalText}</AppText>
-          <AppText variant="caption" color="textSecondary">
-            Worked on {days} {days === 1 ? 'day' : 'days'}
+          <AppText variant="caption" style={{ color: ring.lockedIn ? palette.orange : colors.textSecondary }}>
+            {ring.lockedIn ? `Locked in · ${days} days` : `${days} of ${LOCKED_IN_DAYS} days to lock it in`}
           </AppText>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Goal options" onPress={more} style={styles.more} hitSlop={8}>
@@ -124,8 +135,9 @@ function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: strin
         accessibilityState={{ checked: done }}
         accessibilityLabel="Worked on it today"
         onPress={() => {
+          feedback.tap();
           setWorkedOn(athleteId, goal.id, today, !done);
-          if (!done) saved('Worked on it today', 'goalWorkedOn');
+          if (!done) saved(goalRing(days + 1).lockedIn && !ring.lockedIn ? 'Goal locked in!' : 'Worked on it today', 'goalWorkedOn');
         }}
         style={[
           styles.toggle,

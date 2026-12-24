@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components';
 import { palette, shadows, useTheme } from '@/theme';
+import { feedback } from '@/utils/feedback';
 
 interface Toast {
   title: string;
@@ -24,6 +25,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback(
     (t: Toast) => {
       setToast(t);
+      feedback.impact();
       AccessibilityInfo.announceForAccessibility([t.title, t.detail].filter(Boolean).join('. '));
       Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }).start();
       if (timer.current) clearTimeout(timer.current);

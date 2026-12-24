@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, IconRow, Screen, ScreenHeader, TextField } from '@/components';
+import { AppText, Button, Card, IconRow, Screen, ScreenHeader, TextField, Vault } from '@/components';
 import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { addBankEntry, deleteBankEntry, watchBank } from '@/services/bank';
@@ -25,6 +25,7 @@ export default function Bank() {
   return (
     <Screen footer={<Button label="Back" variant="ghost" onPress={() => router.back()} />}>
       <ScreenHeader title="Confidence Bank" subtitle="Your record of evidence, growth and belief." icon="trophy" />
+      <Vault deposits={entries.length} />
       <Button label="Make a Withdrawal" onPress={() => router.push('/bank/withdraw')} disabled={entries.length === 0} />
       <IconRow icon="trending-down" title="My Confidence Drainers" subtitle="What makes you doubt yourself, and your answer to it" onPress={() => router.push('/bank/drainers')} />
       <AppText color="textSecondary">
