@@ -4,20 +4,31 @@ import { addDays } from './dates';
 
 /**
  * Streak = consecutive days with any completed mental-training activity (PLAN.md decision 7), counted back from
- * today, or from yesterday if nothing is done yet today (so the streak isn't "lost" until the day is over).
+ * today, or from yesterday if nothing is done yet today (the streak isn't "lost" until the day is over).
+ * Athletes rest too: one missed day in any 7 is a rest day that keeps the streak alive (it doesn't add to it).
  */
 export function currentStreak(activeDates: LocalDate[], today: LocalDate): number {
   const days = new Set(activeDates);
   let day = days.has(today) ? today : addDays(today, -1);
   let streak = 0;
-  while (days.has(day)) {
-    streak += 1;
+  let step = 0; // Calendar days walked back
+  let lastRest = -Infinity;
+  for (;;) {
+    if (days.has(day)) {
+      streak += 1;
+    } else if (step - lastRest >= 7 && days.has(addDays(day, -1))) {
+      lastRest = step; // Rest day: bridged, not counted
+    } else {
+      break;
+    }
     day = addDays(day, -1);
+    step += 1;
   }
   return streak;
 }
 
-export function longestStreak(activeDates: LocalDate[]): number {
+/** Best run of consecutive active days, without rest days; never less than the current streak where given. */
+export function longestStreak(activeDates: LocalDate[], current = 0): number {
   const sorted = [...new Set(activeDates)].sort();
   let best = 0;
   let run = 0;
@@ -27,7 +38,7 @@ export function longestStreak(activeDates: LocalDate[]): number {
     best = Math.max(best, run);
     prev = d;
   }
-  return best;
+  return Math.max(best, current);
 }
 
 /** Active days among the last `days` days, today included. */

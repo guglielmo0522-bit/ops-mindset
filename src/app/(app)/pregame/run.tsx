@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { AppText, Button, Card, ChoiceChips, Screen } from '@/components';
 import { CUES } from '@/content/cues';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchBank } from '@/services/bank';
 import { watchGoals } from '@/services/goals';
@@ -20,6 +21,7 @@ import { PHASES, phasesToRun, WARMUP_TOOLS } from '@/utils/routine';
 export default function RunRoutine() {
   const { spacing } = useTheme();
   const { activeAthlete } = useActiveAthlete();
+  const saved = useSaved();
   const [routine, setRoutine] = useState<RoutineDoc | null | undefined>(undefined);
   const [entries, setEntries] = useState<WithId<BankEntryDoc>[]>([]);
   const [goals, setGoals] = useState<WithId<GoalDoc>[]>([]);
@@ -95,6 +97,7 @@ export default function RunRoutine() {
               if (next) setPhase(next);
               else {
                 markRoutineRun(athleteId);
+                saved('Warm-up done', 'warmUp');
                 setFinished(true);
               }
             }}

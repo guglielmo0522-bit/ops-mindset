@@ -17,7 +17,8 @@ export type ProgressCounter =
   | 'tweaksTurnedIntoGoals'
   | 'mindsetChecks'
   | 'mindsetCorrect'
-  | 'challengesCompleted';
+  | 'challengesCompleted'
+  | 'reps';
 
 export function recordActivity(athleteId: string, counters: Partial<Record<ProgressCounter, number>> = {}): void {
   const today = toLocalDate();

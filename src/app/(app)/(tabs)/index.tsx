@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, HeroCard, IconRow, Screen, StatTile } from '@/components';
+import { AppText, Button, Card, HeroCard, IconRow, LevelBar, Screen, StatTile } from '@/components';
 import { EXERCISES } from '@/content/exercises';
 import { toolFor } from '@/content/tools';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
@@ -36,9 +36,13 @@ export default function Home() {
   const [focus] = useState(() => EXERCISES[todaysFocusIndex()]);
   const [goalCount, setGoalCount] = useState(0);
   const [activeDates, setActiveDates] = useState<string[]>([]);
+  const [reps, setReps] = useState(0);
   const athleteId = activeAthlete?.id;
   useEffect(() => (athleteId ? watchGoals(athleteId, (g) => setGoalCount(activeGoals(g).length)) : undefined), [athleteId]);
-  useEffect(() => (athleteId ? watchProgress(athleteId, (s) => setActiveDates(s?.activeDates ?? [])) : undefined), [athleteId]);
+  useEffect(() => (athleteId ? watchProgress(athleteId, (s) => {
+          setActiveDates(s?.activeDates ?? []);
+          setReps(s?.reps ?? 0);
+        }) : undefined), [athleteId]);
   const today = toLocalDate();
   if (!activeAthlete) return <Screen edges={['top']}>{null}</Screen>;
 
@@ -66,6 +70,8 @@ export default function Home() {
           Your parent can see what you write in OPS Mindset.
         </AppText>
       ) : null}
+
+      <LevelBar reps={reps} />
 
       <HeroCard
         eyebrow="Today’s focus"

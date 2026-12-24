@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText, Button } from '@/components';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { logRefocus, watchFocusPlan } from '@/services/refocus';
 import { gradients, palette, useTheme } from '@/theme';
@@ -18,6 +19,7 @@ import { resetSteps } from '@/utils/refocus';
 export default function Reset() {
   const { spacing } = useTheme();
   const { activeAthlete } = useActiveAthlete();
+  const saved = useSaved();
   const [plan, setPlan] = useState<FocusPlanDoc | null | undefined>(undefined);
   const [index, setIndex] = useState(0);
   const athleteId = activeAthlete?.id;
@@ -33,7 +35,10 @@ export default function Reset() {
   }
 
   function finish(worked: boolean | null) {
-    if (athleteId && worked !== null) logRefocus(athleteId, { date: toLocalDate(), used: true, worked });
+    if (athleteId && worked !== null) {
+      logRefocus(athleteId, { date: toLocalDate(), used: true, worked });
+      saved('Reset logged', 'reset');
+    }
     router.back();
   }
 

@@ -3,6 +3,7 @@ import { doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase
 import { db, LOCAL_TIMES } from '@/lib/firebase';
 import { recordActivity } from '@/services/progress';
 import { paths, type RoutineDoc } from '@/types';
+import { REPS } from '@/utils/game';
 
 /**
  * Pre-game mental routine (PLAN.md feature F): one routine per athlete at athletes/{id}/routines/main.
@@ -26,5 +27,5 @@ export function saveRoutine(athleteId: string, routine: Pick<RoutineDoc, 'name' 
 
 export function markRoutineRun(athleteId: string) {
   setDoc(routineRef(athleteId), { lastRunAt: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true }).catch(() => undefined);
-  recordActivity(athleteId);
+  recordActivity(athleteId, { reps: REPS.warmUp });
 }

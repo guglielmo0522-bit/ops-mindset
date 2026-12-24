@@ -52,7 +52,7 @@ function CategoryCard(props: { athleteId: string; category: BankCategory; title:
     const clean = cleanGoalText(text, BANK_LIMITS.textMax);
     if (!clean) return;
     addBankEntry(athleteId, category, clean);
-    saved('Deposit added');
+    saved('Deposit added', 'deposit');
     setText('');
     setAdding(false);
   }

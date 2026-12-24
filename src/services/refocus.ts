@@ -2,6 +2,7 @@ import { collection, doc, onSnapshot, serverTimestamp, setDoc } from '@react-nat
 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
 import { recordActivity } from '@/services/progress';
+import { REPS } from '@/utils/game';
 import { paths, type FocusPlanDoc, type LocalDate, type RefocusLogDoc, type SessionModeKey, type WithId } from '@/types';
 
 /**
@@ -42,5 +43,5 @@ export function logRefocus(athleteId: string, log: { date: LocalDate; used: bool
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
-  if (log.used) recordActivity(athleteId);
+  if (log.used) recordActivity(athleteId, { reps: REPS.reset });
 }

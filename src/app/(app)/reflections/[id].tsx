@@ -146,7 +146,7 @@ function KeepsAndTweaksForm({ athleteId, reflection, when, sport }: { athleteId:
     const refocus = refocusFrom(answers.refocusUsed, answers.refocusWorked);
     saveKeepsAndTweaks(athleteId, reflection.id, k, t, { ...(mindsetCheck ? { mindsetCheck } : {}), ...(refocus ? { refocus } : {}) });
     if (refocus) logRefocus(athleteId, { date: reflection.gameDate, ...refocus, mode: 'game' });
-    saved('Reflection saved');
+    saved('Reflection saved', 'reflection');
   }
 
   return (
@@ -194,7 +194,7 @@ function FollowUpForm({ athleteId, reflectionId }: { athleteId: string; reflecti
     const p = cleanGoalText(progress, REFLECTION_LIMITS.itemMax);
     const s = cleanGoalText(still, REFLECTION_LIMITS.itemMax);
     saveFollowUp(athleteId, reflectionId, { workedOnGoals: worked === 'yes', ...(p ? { progress: p } : {}), ...(s ? { stillToImprove: s } : {}) });
-    saved('Follow-up saved');
+    saved('Follow-up saved', 'followUp');
   }
 
   return (

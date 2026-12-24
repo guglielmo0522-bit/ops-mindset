@@ -51,7 +51,7 @@ export default function NewGoal() {
       ...(outcomeText ? { outcomeExpectation: outcomeText } : {}),
       ...(fromTweak ? { fromReflectionId: fromTweak.reflectionId, fromTweakIndex: fromTweak.index } : {}),
     });
-    saved(fromTweak ? 'Tweak turned into a goal' : 'Goal saved');
+    saved(fromTweak ? 'Tweak turned into a goal' : 'Goal saved', fromTweak ? 'tweakToGoal' : 'goalCreated');
     router.back();
   }
 

@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { AppText, Button, Card, DeleteAccountButton, ExportDataButton, IconRow, Screen, ScreenHeader } from '@/components';
 import { DISCLAIMER } from '@/constants/policy';
 import { levelLabel } from '@/content/sports';
 import { deviceAuthMessage, useActiveAthlete, useOpenParentArea } from '@/providers/ActiveAthleteProvider';
 import { useAuth } from '@/providers/AuthProvider';
+import { useGame } from '@/providers/GameProvider';
 import { signOut } from '@/services/auth';
 import { minTouchTarget, palette, useTheme } from '@/theme';
 
@@ -56,6 +57,7 @@ export default function More() {
       <View style={{ gap: spacing.sm }}>
         <IconRow icon="document-text" title="My Mental Game Commitment" onPress={() => router.push('/commitment')} />
         <IconRow icon="notifications" title="Reminders" subtitle="Confidence Bank, refocus, pre-game and more" onPress={() => router.push('/reminders')} />
+        <CelebrationsSwitch />
         {adminRole ? (
           <IconRow
             icon="key"
@@ -102,6 +104,32 @@ export default function More() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: minTouchTarget },
   flex: { flex: 1 },
   avatar: { width: minTouchTarget + 8, height: minTouchTarget + 8, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Turns full-screen level-up and streak celebrations on or off on this device (UX review 2). */
+function CelebrationsSwitch() {
+  const { colors, spacing, radii } = useTheme();
+  const { celebrationsOn, setCelebrationsOn } = useGame();
+  return (
+    <View style={[styles.switchRow, { gap: spacing.md, padding: spacing.lg, borderRadius: radii.lg, backgroundColor: colors.row }]}>
+      <View style={{ flex: 1 }}>
+        <AppText variant="bodyStrong" style={{ color: colors.onRow }}>
+          Show celebrations
+        </AppText>
+        <AppText variant="caption" style={{ color: colors.onRowSecondary }}>
+          Level-ups and streak milestones
+        </AppText>
+      </View>
+      <Switch
+        accessibilityLabel="Show celebrations"
+        value={celebrationsOn}
+        onValueChange={setCelebrationsOn}
+        trackColor={{ true: palette.orange, false: colors.border }}
+        thumbColor={palette.white}
+      />
+    </View>
+  );
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card, Screen, ScreenHeader, StatTile } from '@/components';
+import { AppText, Card, LevelBar, Screen, ScreenHeader, StatTile } from '@/components';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchGoals } from '@/services/goals';
 import { watchProgress } from '@/services/progress';
@@ -31,6 +31,7 @@ export default function Progress() {
   const today = toLocalDate();
   const dates = summary?.activeDates ?? [];
   const streak = currentStreak(dates, today);
+  const best = longestStreak(dates, streak);
   const days = recentDays(dates, today, WINDOW);
   const activeCount = activeInLast(dates, today, WINDOW);
   const accuracy = mindsetAccuracy(summary);
@@ -47,9 +48,10 @@ export default function Progress() {
   return (
     <Screen edges={['top']}>
       <ScreenHeader title="My Progress" subtitle="Track your mental development over time." />
+      <LevelBar reps={summary?.reps ?? 0} />
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <StatTile icon="flame" value={String(streak)} label="Day streak" />
-        <StatTile icon="trophy" value={String(longestStreak(dates))} label="Best streak" />
+        <StatTile icon="trophy" value={String(best)} label="Best streak" />
         <StatTile icon="flag" value={String(activeGoals(goals).length)} label="Goals active" />
       </View>
 

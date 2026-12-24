@@ -3,6 +3,7 @@ import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
 import { mindsetCounters, recordActivity } from '@/services/progress';
 import { paths, type LocalDate, type MindsetCheck, type ReflectionDoc, type ReflectionItem, type WithId } from '@/types';
+import { REPS } from '@/utils/game';
 import { sortReflections } from '@/utils/reflections';
 
 /** Keeps & Tweaks (PLAN.md feature G): athletes/{id}/reflections. Writes apply on the device and sync later. */
@@ -31,7 +32,7 @@ export function startReflection(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
-  recordActivity(athleteId);
+  recordActivity(athleteId, { reps: REPS.checkIn });
   return ref.id;
 }
 
@@ -49,7 +50,7 @@ export function saveKeepsAndTweaks(
     completedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
-  recordActivity(athleteId, { reflectionsCompleted: 1, ...mindsetCounters(extra.mindsetCheck) });
+  recordActivity(athleteId, { reflectionsCompleted: 1, reps: REPS.reflection, ...mindsetCounters(extra.mindsetCheck) });
 }
 
 export function saveFollowUp(athleteId: string, id: string, followUp: { workedOnGoals: boolean; progress?: string; stillToImprove?: string }) {
@@ -57,5 +58,5 @@ export function saveFollowUp(athleteId: string, id: string, followUp: { workedOn
     followUp: { ...followUp, at: serverTimestamp() },
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
-  recordActivity(athleteId);
+  recordActivity(athleteId, { reps: REPS.followUp });
 }

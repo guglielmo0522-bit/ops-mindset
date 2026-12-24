@@ -125,7 +125,7 @@ function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: strin
         accessibilityLabel="Worked on it today"
         onPress={() => {
           setWorkedOn(athleteId, goal.id, today, !done);
-          if (!done) saved('Worked on it today');
+          if (!done) saved('Worked on it today', 'goalWorkedOn');
         }}
         style={[
           styles.toggle,

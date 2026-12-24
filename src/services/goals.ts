@@ -13,6 +13,7 @@ import {
 import { db, LOCAL_TIMES } from '@/lib/firebase';
 import { recordActivity } from '@/services/progress';
 import { paths, type GoalDoc, type GoalStatus, type LocalDate, type WithId } from '@/types';
+import { REPS } from '@/utils/game';
 import { sortGoals } from '@/utils/goals';
 
 /**
@@ -47,7 +48,11 @@ export function createGoal(athleteId: string, goal: NewGoal, onSyncError: (e: Er
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(onSyncError);
-  recordActivity(athleteId, { goalsCreated: 1, tweaksTurnedIntoGoals: goal.fromReflectionId ? 1 : 0 });
+  recordActivity(athleteId, {
+    goalsCreated: 1,
+    tweaksTurnedIntoGoals: goal.fromReflectionId ? 1 : 0,
+    reps: goal.fromReflectionId ? REPS.tweakToGoal : REPS.goalCreated,
+  });
   return ref.id;
 }
 
@@ -56,7 +61,7 @@ export function setWorkedOn(athleteId: string, goalId: string, date: LocalDate, 
     workedOnDates: worked ? arrayUnion(date) : arrayRemove(date),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
-  if (worked) recordActivity(athleteId, { goalsWorkedOn: 1 });
+  if (worked) recordActivity(athleteId, { goalsWorkedOn: 1, reps: REPS.goalWorkedOn });
 }
 
 export function setGoalStatus(athleteId: string, goalId: string, status: GoalStatus) {

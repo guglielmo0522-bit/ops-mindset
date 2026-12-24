@@ -35,7 +35,7 @@ export default function CheckIn() {
       emotions: felt,
       ...(cleanNote ? { note: cleanNote } : {}),
     });
-    saved('Check-in saved');
+    saved('Check-in saved', 'checkIn');
     if (reflectNow) router.replace({ pathname: '/reflections/[id]', params: { id } });
     else router.back();
   }

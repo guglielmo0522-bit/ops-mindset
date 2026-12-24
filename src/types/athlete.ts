@@ -54,5 +54,6 @@ export interface ProgressSummary {
   mindsetChecks?: number;
   mindsetCorrect?: number; // Used for mindset accuracy = correct / checks
   challengesCompleted?: number;
+  reps?: number; // Mental Reps earned (game layer); drives the level
   updatedAt: TimestampLike;
 }

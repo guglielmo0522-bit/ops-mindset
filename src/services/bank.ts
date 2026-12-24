@@ -4,6 +4,7 @@ import { db, LOCAL_TIMES } from '@/lib/firebase';
 import { recordActivity } from '@/services/progress';
 import { paths, type BankCategory, type BankEntryDoc, type DrainerDoc, type WithId } from '@/types';
 import { sortEntries } from '@/utils/bank';
+import { REPS } from '@/utils/game';
 
 /**
  * Confidence Bank and Drainers (PLAN.md feature D): athletes/{id}/bank and athletes/{id}/drainers.
@@ -24,7 +25,7 @@ export function watchBank(athleteId: string, onChange: (entries: WithId<BankEntr
 export function addBankEntry(athleteId: string, category: BankCategory, text: string): string {
   const ref = doc(bankOf(athleteId));
   setDoc(ref, { category, text, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch(() => undefined);
-  recordActivity(athleteId);
+  recordActivity(athleteId, { reps: REPS.deposit });
   return ref.id;
 }
 

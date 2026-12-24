@@ -61,7 +61,7 @@ export default function Session() {
           const date = toLocalDate();
           saveSession(athleteId, { mode, date, goalIds: active.map((g) => g.id), mindsetCheck, ...(refocus ? { refocus } : {}) });
           if (refocus) logRefocus(athleteId, { date, ...refocus, mode });
-          saved('Practice logged');
+          saved('Practice logged', 'session');
           router.back();
         }}
       />
@@ -73,6 +73,7 @@ export default function Session() {
   function finishGame() {
     if (!athleteId) return;
     saveSession(athleteId, { mode: 'game', date: toLocalDate(), goalIds: [] });
+    saved('Game logged', 'session');
     router.replace('/reflections/check-in');
   }
 
