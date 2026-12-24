@@ -46,7 +46,20 @@ export async function resendVerificationEmail(): Promise<void> {
 export async function refreshEmailVerified(): Promise<boolean> {
   if (!auth.currentUser) return false;
   await reload(auth.currentUser);
-  return auth.currentUser?.emailVerified ?? false;
+  const verified = auth.currentUser?.emailVerified ?? false;
+  if (verified) await syncVerifiedToken(auth.currentUser);
+  return verified;
+}
+
+/**
+ * reload() updates user.emailVerified but not the cached ID token, whose email_verified claim is what
+ * Cloud Functions and security rules check. Without a fresh token, a just-verified parent is refused
+ * ("Verify your email address first") until the token renews on its own, up to an hour later.
+ */
+export async function syncVerifiedToken(user: User | null): Promise<void> {
+  if (!user?.emailVerified) return;
+  const { claims } = await getIdTokenResult(user);
+  if (claims.email_verified !== true) await getIdTokenResult(user, true);
 }
 
 /** Apple and Google accounts come with a verified email; only password accounts need the email step. */

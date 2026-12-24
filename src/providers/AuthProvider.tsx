@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { OWNER_EMAILS } from '@/constants/app';
 import { createAccount, watchAccount, type AccountChoice } from '@/services/accounts';
 import { claimOwnerRole } from '@/services/admin';
-import { getAdminRole, needsEmailVerification, refreshEmailVerified } from '@/services/auth';
+import { getAdminRole, needsEmailVerification, refreshEmailVerified, syncVerifiedToken } from '@/services/auth';
 import { auth } from '@/lib/firebase';
 import type { AdminRole, UserDoc } from '@/types';
 
@@ -41,6 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onAuthStateChanged(auth, async (next) => {
       setUser(next);
       setEmailVerified(next ? !needsEmailVerification(next) : false);
+      // A verified user can still hold a token from before verifying; renew it so server calls accept it.
+      await syncVerifiedToken(next).catch(() => {
+        // Offline: the token renews on its own later.
+      });
       setAdminRole(next ? await getAdminRole(next).catch(() => null) : null);
       setAccount(undefined);
       setAccountError(null);
