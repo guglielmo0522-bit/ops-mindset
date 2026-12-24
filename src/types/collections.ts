@@ -7,6 +7,8 @@ export const COLLECTIONS = {
   /** teenLinkCodes/{sha256(code)} → { linkId }. Server-only, so codes can't be guessed from their hashes. */
   teenLinkCodes: 'teenLinkCodes',
   tips: 'tips',
+  /** One-way messages from OPS to app users (admin messages). Written only by Cloud Functions. */
+  announcements: 'announcements',
   admins: 'admins',
   /** Sensitive admin actions (roles granted, user exports). Written by functions; read by the owner. */
   adminAuditLog: 'adminAuditLog',

@@ -15,9 +15,9 @@ setGlobalOptions({
 });
 
 export { deleteAccount } from './account/index.js';
+export { exportUsersCsv, generateTipDrafts, listUsers, saveAnnouncement } from './admin/index.js';
 export { exportData } from './export/index.js';
 export { claimOwnerRole, setAdminRole } from './roles/index.js';
 export { addChildProfile, sendConsentFollowUps, withdrawChildConsent } from './consent/index.js';
 export { approveTeenLink, declineTeenLink, requestTeenLink } from './teenLinks/index.js';
 
-// Still to come: tip drafting (OpenAI).

@@ -384,3 +384,28 @@ describe('tips and admins', () => {
     await assertFails(setDoc(doc(as('owner1', { role: 'owner' }), 'adminAuditLog/e2'), { action: 'admin_granted' }));
   });
 });
+
+// ---------------------------------------------------------------------------
+describe('admin messages', () => {
+  beforeEach(async () => {
+    await seed('announcements/sent1', { title: 'Hi', body: 'Welcome', audience: ['parent'], status: 'sent' });
+    await seed('announcements/draft1', { title: 'Soon', body: 'Draft', audience: ['teen'], status: 'draft' });
+    await seed('users/adult1', { email: 'a@x.com', accountType: 'adult', birthDate: '1990-04-02', linkStatus: 'none', createdAt: now, updatedAt: now });
+  });
+
+  it('lets signed-in users read sent messages only', async () => {
+    await assertSucceeds(getDoc(doc(as('adult1'), 'announcements/sent1')));
+    await assertFails(getDoc(doc(as('adult1'), 'announcements/draft1')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'announcements/sent1')));
+  });
+
+  it('lets admins read drafts, and nobody write from the app', async () => {
+    await assertSucceeds(getDoc(doc(as('admin1', { role: 'admin' }), 'announcements/draft1')));
+    await assertFails(setDoc(doc(as('admin1', { role: 'admin' }), 'announcements/new1'), { title: 'x', status: 'sent' }));
+  });
+
+  it('lets users mark their messages read, at the server time only', async () => {
+    await assertSucceeds(updateDoc(doc(as('adult1'), 'users/adult1'), { messagesReadAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('adult1'), 'users/adult1'), { messagesReadAt: new Date(2000, 0, 1), updatedAt: serverTimestamp() }));
+  });
+});

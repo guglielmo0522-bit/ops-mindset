@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, DeleteAccountButton, ExportDataButton, ProfileCard, Screen, TeenRequests } from '@/components';
+import { AppText, Button, DeleteAccountButton, ExportDataButton, IconRow, ProfileCard, Screen, TeenRequests } from '@/components';
+import { useMessages } from '@/hooks/useMessages';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { useAuth } from '@/providers/AuthProvider';
 import { signOut } from '@/services/auth';
@@ -15,6 +16,7 @@ import { athleteDetail } from '@/utils/athletes';
 export default function ParentHome() {
   const { spacing } = useTheme();
   const { user } = useAuth();
+  const { unread } = useMessages();
   const { athletes, lockParentArea, deviceUnlocked } = useActiveAthlete();
   const [teens, setTeens] = useState<WithId<AthleteDoc>[]>([]);
   const uid = user?.uid;
@@ -40,6 +42,7 @@ export default function ParentHome() {
       ) : null}
 
       {user?.email ? <TeenRequests email={user.email} /> : null}
+      <IconRow icon="mail" title={unread ? `Messages · ${unread} new` : 'Messages'} subtitle="From the OPS team" onPress={() => router.push('/messages')} />
 
       <AppText variant="h2">Your athletes</AppText>
       {athletes?.length === 0 ? (

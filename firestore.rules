@@ -57,8 +57,9 @@ service cloud.firestore {
       allow read: if signedIn() && uid() == userId;
       allow create: if signedIn() && uid() == userId && validNewUser(request.resource.data);
       // Account type, date of birth and link status are fixed; link changes go through Cloud Functions.
-      allow update: if signedIn() && uid() == userId && changedOnly(['updatedAt'])
-        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn() && uid() == userId && changedOnly(['updatedAt', 'messagesReadAt'])
+        && request.resource.data.updatedAt == request.time
+        && (!('messagesReadAt' in request.resource.data) || request.resource.data.messagesReadAt == request.time);
       allow delete: if false;
     }
 
@@ -162,6 +163,14 @@ service cloud.firestore {
           && request.resource.data.action in ['created', 'edited', 'approved', 'rejected', 'retagged'];
         allow update, delete: if false;
       }
+    }
+
+    // ---------- announcements/{id} (admin messages; written only by Cloud Functions) ----------
+    // Sent messages are public notices to app users; the app shows each one only to its audience and never on an
+    // under-13 profile. Drafts and ended messages are for admins.
+    match /announcements/{announcementId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.status == 'sent');
+      allow write: if false;
     }
 
     // ---------- admins/{uid} (Cloud Functions only) ----------

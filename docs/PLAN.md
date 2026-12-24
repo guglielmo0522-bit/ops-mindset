@@ -432,6 +432,7 @@ ops-mindset/
 - Test each feature on phones and tablets as it's built
 
 ### Phase 4: Content, admin screen and polish (Weeks 11–12)
+- **Status 2026-12-24:** Commitment Challenges built (7-day tracks, badges). Admin built and on dev: Tips (write, review, approve, reject, edit, re-tag, history, library), Users (totals, search, owner CSV export with audit log), Messages (drafts, preview, send, end, delete, audited; inbox, unread count and Home banner; never on under-13 profiles). AI tip drafting is built and deployed but waits for: OPS's OpenAI key (secret `OPENAI_API_KEY`, now "not-set"), the model name (`OPENAI_MODEL` in functions/.env) and the book text uploaded to Storage at `private/book/master-your-mind.txt`.
 - Commitment challenges; progress tracking
 - Admin screen: roles, OpenAI draft generation, review queue, edit, reject, re-tag, hand-written tips, library view, history
 - Admin Users screen: account list and totals; owner-only CSV export, audit-logged

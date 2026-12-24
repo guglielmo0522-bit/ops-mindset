@@ -1,3 +1,4 @@
+import type { Audience, TipTopic, UserRow } from './admin';
 import type { LocalDate } from './common';
 
 /** Callable Cloud Function names and payloads, shared by the app and functions/. */
@@ -11,6 +12,10 @@ export const CALLABLES = {
   exportData: 'exportData',
   claimOwnerRole: 'claimOwnerRole',
   setAdminRole: 'setAdminRole',
+  listUsers: 'listUsers',
+  exportUsersCsv: 'exportUsersCsv',
+  saveAnnouncement: 'saveAnnouncement',
+  generateTipDrafts: 'generateTipDrafts',
 } as const;
 
 /** A verified parent adds an athlete under 18 and gives "email plus" consent in one step. */
@@ -138,3 +143,46 @@ export const CHILD_PROFILE_LIMITS = {
   sportMax: 60,
   maxChildrenPerParent: 8,
 } as const;
+
+// ---------------------------------------------------------------- Admin (Phase 4)
+
+/** Owner and admins: every account, with totals. */
+export type ListUsersRequest = Record<string, never>;
+export interface ListUsersResponse {
+  users: UserRow[];
+  totals: { parent: number; teen: number; adult: number; newThisWeek: number };
+}
+
+/** Owner only: the same rows as CSV. Each export is written to adminAuditLog. */
+export type ExportUsersCsvRequest = Record<string, never>;
+export interface ExportUsersCsvResponse {
+  csv: string;
+  rowCount: number;
+}
+
+/** Owner and admins: create or edit a draft, send it, end it early, or delete it. Sends and ends are audited. */
+export type SaveAnnouncementRequest =
+  | {
+      action: 'save';
+      id?: string;
+      title: string;
+      body: string;
+      link?: string;
+      audience: Audience[];
+      startsAt?: string; // ISO
+      endsAt?: string; // ISO
+    }
+  | { action: 'send' | 'end' | 'delete'; id: string };
+export interface SaveAnnouncementResponse {
+  id: string;
+}
+
+/** Owner and admins: draft tips from the book with OpenAI. Never uses athlete data. */
+export interface GenerateTipDraftsRequest {
+  count: number; // 1–25
+  topic: TipTopic;
+}
+export interface GenerateTipDraftsResponse {
+  created: number;
+  batchId: string;
+}

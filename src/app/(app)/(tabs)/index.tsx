@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Screen } from '@/components';
+import { useMessages } from '@/hooks/useMessages';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchBank } from '@/services/bank';
 import { watchGoals } from '@/services/goals';
@@ -49,6 +50,7 @@ export default function Home() {
   const [deposits, setDeposits] = useState<number | null>(null);
   const [reflections, setReflections] = useState<WithId<ReflectionDoc>[]>([]);
   const [hasRoutine, setHasRoutine] = useState(false);
+  const { messages, unread } = useMessages();
   const athleteId = activeAthlete?.id;
 
   useEffect(() => (athleteId ? watchProgress(athleteId, setSummary) : undefined), [athleteId]);
@@ -85,6 +87,21 @@ export default function Home() {
             Your parent can see what you write.
           </AppText>
         </View>
+      ) : null}
+
+      {activeAthlete.kind !== 'child' && unread > 0 && messages[0] ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`New message: ${messages[0].title}`}
+          onPress={() => router.push('/messages')}
+          style={[styles.row, { gap: spacing.sm, padding: spacing.md, borderRadius: 12, borderWidth: 1, borderColor: palette.orange }]}
+        >
+          <Ionicons name="mail" size={18} color={palette.orange} />
+          <AppText variant="bodySmall" style={{ flex: 1 }} numberOfLines={1}>
+            {messages[0].title}
+          </AppText>
+          <Ionicons name="chevron-forward" size={16} color={palette.slate} />
+        </Pressable>
       ) : null}
 
       <Card gradient={gradients.hero}>

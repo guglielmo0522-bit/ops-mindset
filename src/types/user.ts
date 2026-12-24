@@ -1,4 +1,4 @@
-import type { Audited, LocalDate } from './common';
+import type { Audited, LocalDate, TimestampLike } from './common';
 
 /**
  * Account kinds (plan section 4).
@@ -22,6 +22,8 @@ export interface UserDoc extends Audited {
   birthDate?: LocalDate; // "YYYY-MM-DD"; teens and adults (parents only if they add their own athlete profile)
   linkedParentUid?: string; // Teen only
   linkStatus: TeenLinkStatus; // 'none' for parents and adults
+  /** When the user last opened Messages; newer sent messages count as unread. */
+  messagesReadAt?: TimestampLike;
 }
 
 /** Admin roles live in Firebase Auth custom claims, set only by Cloud Functions. */

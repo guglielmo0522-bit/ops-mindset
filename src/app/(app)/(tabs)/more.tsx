@@ -6,6 +6,7 @@ import { AppText, Button, Card, DeleteAccountButton, ExportDataButton, IconRow, 
 import { DISCLAIMER } from '@/constants/policy';
 import { levelLabel } from '@/content/sports';
 import { deviceAuthMessage, useActiveAthlete, useOpenParentArea } from '@/providers/ActiveAthleteProvider';
+import { useMessages } from '@/hooks/useMessages';
 import { useAuth } from '@/providers/AuthProvider';
 import { useGame } from '@/providers/GameProvider';
 import { signOut } from '@/services/auth';
@@ -16,6 +17,7 @@ export default function More() {
   const { spacing, radii } = useTheme();
   const { user, account, adminRole } = useAuth();
   const { activeAthlete, leaveAthlete } = useActiveAthlete();
+  const { unread } = useMessages();
   const parentArea = useOpenParentArea();
   const [message, setMessage] = useState<string | null>(null);
   const isParent = account?.accountType === 'parent';
@@ -58,6 +60,9 @@ export default function More() {
         <IconRow icon="document-text" title="My Mental Game Commitment" onPress={() => router.push('/commitment')} />
         <IconRow icon="notifications" title="Reminders" subtitle="Confidence Bank, refocus, pre-game and more" onPress={() => router.push('/reminders')} />
         <CelebrationsSwitch />
+        {activeAthlete?.kind !== 'child' ? (
+          <IconRow icon="mail" title={unread ? `Messages · ${unread} new` : 'Messages'} subtitle="From the OPS team" onPress={() => router.push('/messages')} />
+        ) : null}
         {adminRole ? (
           <IconRow
             icon="key"

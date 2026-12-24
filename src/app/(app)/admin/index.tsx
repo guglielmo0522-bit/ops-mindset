@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 
-import { AppText, Button, Card, Screen, ScreenHeader, TextField } from '@/components';
+import { AppText, Button, Card, IconRow, Screen, ScreenHeader, TextField } from '@/components';
 import { useAuth } from '@/providers/AuthProvider';
 import { setAdminRole, watchAdmins } from '@/services/admin';
 import { callableErrorMessage } from '@/services/family';
@@ -10,8 +10,7 @@ import { useTheme } from '@/theme';
 import type { AdminDoc, WithId } from '@/types';
 
 /**
- * Admin (PLAN.md "Admin screen"). The owner gives and removes admin access here.
- * Tips, the Users list and messages are added in Phase 4.
+ * Admin (PLAN.md "Admin screen"): Tips, Users and Messages, and (owner) who has admin access.
  */
 export default function Admin() {
   const { spacing } = useTheme();
@@ -59,12 +58,11 @@ export default function Admin() {
         icon="key"
       />
 
-      <Card>
-        <AppText variant="h3">Coming in the admin tools</AppText>
-        <AppText color="textSecondary">
-          Tip drafts and review, the Users list, and messages to app users.
-        </AppText>
-      </Card>
+      <View style={{ gap: spacing.sm }}>
+        <IconRow icon="bulb" title="Tips" subtitle="Draft, review and approve tips from the book" onPress={() => router.push('/admin/tips')} />
+        <IconRow icon="people" title="Users" subtitle={isOwner ? 'Accounts, totals and CSV export' : 'Accounts and totals'} onPress={() => router.push('/admin/users')} />
+        <IconRow icon="megaphone" title="Messages" subtitle="In-app messages to parents, teens and adults" onPress={() => router.push('/admin/messages')} />
+      </View>
 
       <View style={{ gap: spacing.sm }}>
         <AppText variant="label" color="textMuted">

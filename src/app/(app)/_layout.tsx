@@ -81,7 +81,13 @@ function AppStack() {
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={!!adminRole}>
-        <Stack.Screen name="admin" />
+        <Stack.Screen name="admin/index" />
+        <Stack.Screen name="admin/tips" />
+        <Stack.Screen name="admin/users" />
+        <Stack.Screen name="admin/messages" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!account && !teenLocked}>
+        <Stack.Screen name="messages" />
       </Stack.Protected>
       <Stack.Protected guard={isParent && parentUnlocked}>
         <Stack.Screen name="parent" />
