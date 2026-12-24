@@ -2,5 +2,13 @@
   "projects": {
     "default": "ops-mindset-dev",
     "dev": "ops-mindset-dev"
+  },
+  "targets": {},
+  "etags": {
+    "ops-mindset-dev": {
+      "extensionInstances": {
+        "firestore-send-email": "ce09ce12d75b5beb9fc0ab8bccd58c1df66d53f8d06379ff8933c0080a038f6c"
+      }
+    }
   }
 }

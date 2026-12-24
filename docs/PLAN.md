@@ -103,7 +103,7 @@ Defined once in `src/theme/` and used by every component.
 - **Theme:** always dark navy (decision 14), with navy-to-blue gradients, raised navy cards, light list rows with navy text, orange icons and pill-shaped orange buttons. The light palette stays in the code but is unused.
 - **Mode looks:** Practice uses blue accents; Game-Day uses navy with orange accents.
 - **Layouts:** phone first. On tablets (iPad, Android tablets, width ≥ 768) list and detail appear side by side.
-- **Logo:** app icon and splash screen made from OPS's high-resolution logo file (to be provided).
+- **Logo:** app icon and splash screen made from OPS's high-resolution logo (6222×6251 PNG in `private/source/`, received 2026-12-05).
 
 ---
 
@@ -407,10 +407,10 @@ ops-mindset/
 ### Phase 1: Planning, design and content (Weeks 1–2)
 - Scaffold the Expo app; Git; set up the dev Firebase project; EAS; first development builds on iPhone and Android
 - Design system (`src/theme`), fonts, core components, light and dark themes, Practice and Game looks
-- App icon and splash screen (needs the logo file)
+- App icon and splash screen from the OPS logo (done 2026-12-05)
 - Draft the six exercises, six challenges, cues and multi-sport examples from the book into `src/content/`; **reviewed by Alex 2026-12-17 and approved with no changes**
 - Draft the privacy policy and children's privacy notice (with legal review)
-- **Owner tasks:** Google Play developer account, D-U-N-S number, Resend account, OpenAI API key, logo files
+- **Owner tasks:** Google Play developer account, D-U-N-S number, OpenAI API key
 
 ### Phase 2: App foundation (Weeks 3–5)
 - Sign-in (email, Apple, Google), age check, parent accounts, email-plus consent, multiple child profiles, profile picker with device authentication
@@ -509,9 +509,9 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 ## Owner Action Items (start now; some take weeks)
 1. **Google Play developer account as an organization** (Optimal Performance Solutions). It needs a free **D-U-N-S number**, which can take up to 30 days. Personal accounts created after November 2023 must run a 14-day closed test with at least 12 testers before going to production.
 2. ~~Apple Developer account as the organization~~ Not needed: the app is published from the developer's individual Apple account (decision 15).
-3. **Logo:** high-resolution OPS logo (SVG, or a square PNG of at least 1024×1024).
+3. ~~**Logo:** high-resolution OPS logo.~~ Received 2026-12-05; the app icon and splash screen are made from it.
 4. **OpenAI API key** (organization account, with a spending limit set).
-5. **Resend account** and access to the domain's DNS settings (to send from `@optimalperformancesolutions.com`).
+5. ~~**Resend account** and DNS access~~ Done 2026-12-24: domain verified in Resend (DNS on Cloudflare, DMARC added); Trigger Email extension installed on dev, sending as OPS Mindset <noreply@optimalperformancesolutions.com> with replies to optimalperformance.info@gmail.com; mail documents deleted after 30 days. The Resend key is the `RESEND_API_KEY` secret; set it in prod before deploying the extension there.
 6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). Business name, address, phone and New York law (the LLC is a New York LLC) filled in 2026-12-18; inactive under-13 profiles are deleted after 24 months. Still open: retention for inactive accounts and consent records, arbitration or courts, and the effective date. The privacy policy must say OPS staff can see account emails and account details for support.
 7. ~~**Alex reviews** the drafted exercises, challenges and cues.~~ Done 2026-12-17: approved with no changes.
 8. **Before v1.1:** a paid Zoom account for the webinars, a monthly schedule and topics, and a short code of conduct for live sessions.
