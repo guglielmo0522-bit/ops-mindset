@@ -62,6 +62,9 @@ function AppStack() {
         <Stack.Screen name="commitment" options={{ presentation: 'modal' }} />
         <Stack.Screen name="tool/[id]" />
         <Stack.Screen name="reminders" />
+        <Stack.Screen name="goals/index" />
+        <Stack.Screen name="goals/new" />
+        <Stack.Screen name="session/[mode]" />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={!!adminRole}>

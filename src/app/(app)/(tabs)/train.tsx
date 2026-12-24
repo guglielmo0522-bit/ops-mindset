@@ -8,7 +8,7 @@ import { exerciseById } from '@/content/exercises';
 import { MINDSET_TOOL } from '@/content/tools';
 import { gradients, palette, useTheme } from '@/theme';
 
-/** Train: Practice vs Game mode (Phase 3) and the six Commitment Challenges. */
+/** Train: Practice vs Game mode (feature B) and the six Commitment Challenges. */
 export default function Train() {
   const { spacing } = useTheme();
   return (
@@ -22,8 +22,16 @@ export default function Train() {
           cue={CUES.training[0].text}
           gradient={gradients.practice}
           accent={palette.white}
+          onPress={() => router.push({ pathname: '/session/[mode]', params: { mode: 'practice' } })}
         />
-        <ModeCard title="Game" subtitle="Game-Day Mindset" cue={CUES.gameDay[0].text} gradient={gradients.game} accent={palette.orange} />
+        <ModeCard
+          title="Game"
+          subtitle="Game-Day Mindset"
+          cue={CUES.gameDay[0].text}
+          gradient={gradients.game}
+          accent={palette.orange}
+          onPress={() => router.push({ pathname: '/session/[mode]', params: { mode: 'game' } })}
+        />
       </View>
 
       <IconRow
@@ -50,9 +58,9 @@ export default function Train() {
   );
 }
 
-function ModeCard(props: { title: string; subtitle: string; cue: string; gradient: string; accent: string }) {
+function ModeCard(props: { title: string; subtitle: string; cue: string; gradient: string; accent: string; onPress: () => void }) {
   return (
-    <Card gradient={props.gradient} accessibilityLabel={`${props.title} mode, coming soon`}>
+    <Card gradient={props.gradient} accessibilityLabel={`Start ${props.title} mode`} onPress={props.onPress}>
       <AppText variant="label" style={{ color: props.accent }}>
         {props.subtitle}
       </AppText>
@@ -60,8 +68,8 @@ function ModeCard(props: { title: string; subtitle: string; cue: string; gradien
         {props.title}
       </AppText>
       <AppText style={{ color: palette.textOnDarkSecondary }}>“{props.cue}”</AppText>
-      <AppText variant="caption" style={{ color: palette.textOnDarkSecondary }}>
-        Coming in the next update
+      <AppText variant="label" style={{ color: props.accent }}>
+        Start →
       </AppText>
     </Card>
   );

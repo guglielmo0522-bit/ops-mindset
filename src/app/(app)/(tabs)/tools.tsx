@@ -18,7 +18,11 @@ export default function Tools() {
             icon={t.icon}
             title={t.title}
             subtitle={t.subtitle}
-            onPress={() => router.push({ pathname: '/tool/[id]', params: { id: t.exercise } })}
+            onPress={() =>
+              t.exercise === 'performance-goals'
+                ? router.push('/goals')
+                : router.push({ pathname: '/tool/[id]', params: { id: t.exercise } })
+            }
           />
         ))}
       </View>

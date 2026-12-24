@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, HeroCard, IconRow, Screen, StatTile } from '@/components';
 import { EXERCISES } from '@/content/exercises';
 import { toolFor } from '@/content/tools';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
+import { watchGoals } from '@/services/goals';
 import { gradients, minTouchTarget, palette, useTheme } from '@/theme';
+import { activeGoals } from '@/utils/goals';
 
 const FOCUS_LABELS: Record<string, string> = {
   goals: 'Performance Goals',
@@ -29,6 +31,9 @@ export default function Home() {
   const { spacing, radii, colors } = useTheme();
   const { activeAthlete } = useActiveAthlete();
   const [focus] = useState(() => EXERCISES[todaysFocusIndex()]);
+  const [goalCount, setGoalCount] = useState(0);
+  const athleteId = activeAthlete?.id;
+  useEffect(() => (athleteId ? watchGoals(athleteId, (g) => setGoalCount(activeGoals(g).length)) : undefined), [athleteId]);
   if (!activeAthlete) return <Screen edges={['top']}>{null}</Screen>;
 
   return (
@@ -66,15 +71,15 @@ export default function Home() {
 
       <View style={[styles.row, { gap: spacing.sm }]}>
         <StatTile icon="flame" value="0" label="Day streak" />
-        <StatTile icon="flag" value="0" label="Goals" />
+        <StatTile icon="flag" value={String(goalCount)} label="Goals" />
         <StatTile icon="checkmark-done" value="0" label="Check-ins" />
       </View>
 
       <Card gradient={gradients.game} style={{ borderColor: colors.border }}>
         <AppText variant="h3">Training or competing today?</AppText>
         <View style={[styles.row, { gap: spacing.sm }]}>
-          <ModeButton label="Practice" gradient={gradients.practice} color={palette.white} />
-          <ModeButton label="Game" gradient={gradients.game} color={palette.orange} border />
+          <ModeButton mode="practice" label="Practice" gradient={gradients.practice} color={palette.white} />
+          <ModeButton mode="game" label="Game" gradient={gradients.game} color={palette.orange} border />
         </View>
       </Card>
 
@@ -98,13 +103,14 @@ export default function Home() {
   );
 }
 
-function ModeButton({ label, gradient, color, border }: { label: string; gradient: string; color: string; border?: boolean }) {
+function ModeButton(props: { mode: 'practice' | 'game'; label: string; gradient: string; color: string; border?: boolean }) {
+  const { mode, label, gradient, color, border } = props;
   const { radii } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label} mode`}
-      onPress={() => router.navigate('/train')}
+      onPress={() => router.push({ pathname: '/session/[mode]', params: { mode } })}
       style={({ pressed }) => [
         styles.mode,
         {

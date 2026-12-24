@@ -1,0 +1,23 @@
+import { collection, doc, serverTimestamp, setDoc, updateDoc } from '@react-native-firebase/firestore';
+
+import { db } from '@/lib/firebase';
+import { paths, type LocalDate, type MindsetCheck, type SessionModeKey } from '@/types';
+
+/** Practice and Game sessions (PLAN.md feature B): athletes/{id}/sessions. Saved when the athlete finishes. */
+export function saveSession(
+  athleteId: string,
+  session: { mode: SessionModeKey; date: LocalDate; goalIds: string[]; mindsetCheck: MindsetCheck },
+  onSyncError: (e: Error) => void = () => undefined,
+): void {
+  setDoc(doc(collection(db, paths.athleteCollection(athleteId, 'sessions'))), {
+    ...session,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  }).catch(onSyncError);
+}
+
+/** The athlete's own reminder for each mode, kept on the athlete profile. */
+export function saveModeReminder(athleteId: string, mode: SessionModeKey, text: string): void {
+  const field = mode === 'practice' ? 'practiceReminderText' : 'gameReminderText';
+  updateDoc(doc(db, paths.athlete(athleteId)), { [field]: text, updatedAt: serverTimestamp() }).catch(() => undefined);
+}
