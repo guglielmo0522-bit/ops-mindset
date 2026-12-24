@@ -4,6 +4,7 @@ import { gradients, palette, useTheme } from '@/theme';
 import { levelFor, type CardStats } from '@/utils/game';
 
 import { AppText } from './AppText';
+import { LevelBar } from './LevelBar';
 
 const ROWS: [keyof CardStats, string][] = [
   ['confidence', 'Confidence'],
@@ -36,11 +37,14 @@ export function AthleteCard({ name, sport, reps, stats }: { name: string; sport?
           <AppText variant="h2" style={{ color: palette.white }}>
             {name}
           </AppText>
-          <AppText variant="bodySmall" style={{ color: palette.textOnDarkSecondary }}>
-            {[sport, level.name].filter(Boolean).join(' · ')}
-          </AppText>
+          {sport ? (
+            <AppText variant="bodySmall" style={{ color: palette.textOnDarkSecondary }}>
+              {sport}
+            </AppText>
+          ) : null}
         </View>
       </View>
+      <LevelBar reps={reps} compact />
       <View style={{ gap: spacing.xs }}>
         {ROWS.map(([key, label]) => (
           <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>

@@ -1,3 +1,4 @@
+import { firstSentence } from '@/components/Hint';
 import { activeGoals, cleanGoalText, mindsetCheckFrom, refocusFrom, soundsLikeOutcome, sortGoals, workedOnOn } from '@/utils/goals';
 
 describe('soundsLikeOutcome', () => {
@@ -68,5 +69,13 @@ describe('refocusFrom', () => {
     expect(refocusFrom('no', 'yes')).toEqual({ used: false });
     expect(refocusFrom('yes', null)).toEqual({ used: true });
     expect(refocusFrom('yes', 'no')).toEqual({ used: true, worked: false });
+  });
+});
+
+
+describe('firstSentence', () => {
+  it('splits off the first sentence', () => {
+    expect(firstSentence('Write it down. Then read it.')).toEqual({ head: 'Write it down.', rest: 'Then read it.' });
+    expect(firstSentence('Just one line')).toEqual({ head: 'Just one line', rest: '' });
   });
 });

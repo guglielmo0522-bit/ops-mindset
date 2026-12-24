@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Screen, ScreenHeader, TextField } from '@/components';
+import { AppText, Button, Card, Hint, Screen, ScreenHeader, TextField } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { saveRoutine, watchRoutine } from '@/services/routine';
@@ -62,7 +62,7 @@ function RoutineForm({ athleteId, routine }: { athleteId: string; routine: Routi
         }
       >
         <ScreenHeader title="My pre-game thoughts" subtitle="Step 1 of 2" icon="play-circle" />
-        <AppText color="textSecondary">{thoughtsStep.prompt.text}</AppText>
+        <Hint text={thoughtsStep.prompt.text} />
         <TextField
           label="Thoughts I have before competing (one per line)"
           value={thoughtText}

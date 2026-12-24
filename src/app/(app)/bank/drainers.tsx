@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, View } from 'react-native';
 
-import { AppText, Button, Card, Checkbox, Screen, ScreenHeader, TextField } from '@/components';
+import { AppText, Button, Card, Checkbox, Hint, Screen, ScreenHeader, TextField } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { addBankEntry, deleteDrainer, saveDrainer, updateBankEntry, watchBank, watchDrainers } from '@/services/bank';
@@ -49,7 +49,7 @@ export default function Drainers() {
       }
     >
       <ScreenHeader title="Confidence Drainers" subtitle="Recognize the doubt, answer it with evidence." icon="trending-down" />
-      <AppText color="textSecondary">{drainersStep.prompt.text}</AppText>
+      <Hint text={drainersStep.prompt.text} />
       {drainersStep.examples ? (
         <AppText variant="bodySmall" color="textMuted">
           {drainersStep.examples.text}
@@ -138,7 +138,7 @@ function DrainerForm(props: { athleteId: string; drainer: WithId<DrainerDoc> | n
         multiline
         placeholder={statementStep.example?.from ?? 'Comparing myself to other players'}
       />
-      <AppText color="textSecondary">{statementStep.prompt.text}</AppText>
+      <Hint text={statementStep.prompt.text} />
       <TextField
         label={statementStep.answerLabel}
         value={statement}

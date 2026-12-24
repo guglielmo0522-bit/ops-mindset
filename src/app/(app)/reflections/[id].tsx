@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, Card, ChoiceChips, EMPTY_MINDSET_ANSWERS, MindsetCheckFields, Screen, ScreenHeader, TextField, type MindsetAnswers } from '@/components';
+import { AppText, Button, Card, ChoiceChips, EMPTY_MINDSET_ANSWERS, Hint, MindsetCheckFields, Screen, ScreenHeader, TextField, type MindsetAnswers } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { sportExample } from '@/content/sportExamples';
 import { useSaved } from '@/hooks/useSaved';
@@ -159,7 +159,7 @@ function KeepsAndTweaksForm({ athleteId, reflection, when, sport }: { athleteId:
       }
     >
       <ScreenHeader title="Keeps & Tweaks" subtitle={`${when}’s game`} icon="clipboard" />
-      <AppText color="textSecondary">{keepsStep.prompt.text}</AppText>
+      <Hint text={keepsStep.prompt.text} />
       {keepsStep.examples ? (
         <AppText variant="bodySmall" color="textMuted">
           {keepsStep.examples.text}

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, Card, Screen, ScreenHeader, TextField } from '@/components';
+import { AppText, Button, Card, Hint, Screen, ScreenHeader, TextField } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { sportExample } from '@/content/sportExamples';
 import { useSaved } from '@/hooks/useSaved';
@@ -67,7 +67,7 @@ export default function NewGoal() {
       >
         <ScreenHeader title="New goal" subtitle="Step 1 of 2" icon="flag" />
         <AppText variant="h2">{outcomeStep.title}</AppText>
-        <AppText color="textSecondary">{outcomeStep.prompt.text}</AppText>
+        <Hint text={outcomeStep.prompt.text} />
         {outcomeStep.examples ? (
           <AppText variant="bodySmall" color="textMuted">
             {outcomeStep.examples.text}
@@ -97,7 +97,7 @@ export default function NewGoal() {
     >
       <ScreenHeader title="New goal" subtitle={fromTweak ? 'From your Tweak' : 'Step 2 of 2'} icon="flag" />
       <AppText variant="h2">{fromTweak ? tweakStep.title : goalStep.title}</AppText>
-      <AppText color="textSecondary">{fromTweak ? tweakStep.prompt.text : goalStep.prompt.text}</AppText>
+      <Hint text={fromTweak ? tweakStep.prompt.text : goalStep.prompt.text} />
       {fromTweak ? (
         <Card>
           <AppText variant="label" color="textMuted">

@@ -1,7 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, AthleteCard, Card, Gauge, LevelBar, Ring, Screen, ScreenHeader, StatTile } from '@/components';
+import { AppText, AthleteCard, Card, Gauge, Ring, Screen, ScreenHeader } from '@/components';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchBank } from '@/services/bank';
 import { watchGoals } from '@/services/goals';
@@ -17,7 +18,10 @@ import { refocusStats } from '@/utils/refocus';
 
 const WINDOW = 14;
 
-/** Progress (PLAN.md feature L): streaks, consistency and what the athlete has built, from the progress summary. */
+/**
+ * Progress as a scoreboard (UX review 3): the Athlete Card (with the level), the Mental Fitness gauge with the
+ * 14-day strip and streak, and the detailed stats one tap away.
+ */
 export default function Progress() {
   const { spacing, radii, colors } = useTheme();
   const { activeAthlete } = useActiveAthlete();
@@ -26,6 +30,7 @@ export default function Progress() {
   const [logs, setLogs] = useState<WithId<RefocusLogDoc>[]>([]);
   const [deposits, setDeposits] = useState(0);
   const [hasPlan, setHasPlan] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const athleteId = activeAthlete?.id;
 
   useEffect(() => (athleteId ? watchProgress(athleteId, setSummary) : undefined), [athleteId]);
@@ -64,18 +69,11 @@ export default function Progress() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title="My Progress" subtitle="Track your mental development over time." />
-      <LevelBar reps={summary?.reps ?? 0} />
+      <ScreenHeader title="My Progress" />
       {activeAthlete ? <AthleteCard name={activeAthlete.displayName} sport={activeAthlete.sport} reps={summary?.reps ?? 0} stats={card} /> : null}
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <StatTile icon="flame" value={String(streak)} label="Day streak" />
-        <StatTile icon="trophy" value={String(best)} label="Best streak" />
-        <StatTile icon="flag" value={String(activeGoals(goals).length)} label="Goals active" />
-      </View>
 
       <Card>
-        <AppText variant="h3">Mental Fitness</AppText>
-        <Gauge value={fitness.value} label={fitness.label} caption={`Active ${activeCount} of the last ${WINDOW} days`} />
+        <Gauge value={fitness.value} label={fitness.label} />
         <View style={[styles.strip, { gap: 4 }]} accessibilityLabel={`Active ${activeCount} of the last ${WINDOW} days`}>
           {days.map((d) => (
             <View
@@ -84,43 +82,47 @@ export default function Progress() {
             />
           ))}
         </View>
-        {dates.length === 0 ? (
-          <AppText variant="bodySmall" color="textMuted">
-            Any mental training counts: a goal, a session, a deposit, a reset or a reflection.
-          </AppText>
-        ) : null}
+        <AppText variant="bodySmall" color="textSecondary" center>
+          {dates.length === 0
+            ? 'Any mental training counts: a goal, a session, a deposit, a reset or a reflection.'
+            : `${streak}-day streak · best ${best} · active ${activeCount} of the last ${WINDOW} days`}
+        </AppText>
       </Card>
 
-      <Card>
-        <AppText variant="h3">Mindset accuracy</AppText>
-        {accuracy === null ? (
-          <AppText variant="bodySmall" color="textSecondary">
-            After practices and games, the mindset check shows how often you used the right mindset.
-          </AppText>
-        ) : (
-          <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-              <Ring progress={accuracy / 100} size={88} stroke={10}>
-                <AppText variant="h3" style={{ color: palette.orange }}>
-                  {accuracy}%
-                </AppText>
-              </Ring>
-              <AppText variant="bodySmall" color="textSecondary" style={{ flex: 1 }}>
-                Right mindset in {summary?.mindsetCorrect ?? 0} of {summary?.mindsetChecks ?? 0} checks
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: showAll }}
+        onPress={() => setShowAll(!showAll)}
+        style={[styles.toggle, { gap: spacing.xs }]}
+      >
+        <AppText variant="bodyStrong" color="link">
+          {showAll ? 'Hide stats' : 'See all stats'}
+        </AppText>
+        <Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={16} color={colors.link} />
+      </Pressable>
+
+      {showAll ? (
+        <Card>
+          <View style={[styles.rowPlain, { gap: spacing.lg }]}>
+            <Ring progress={(accuracy ?? 0) / 100} size={72} stroke={8}>
+              <AppText variant="bodyStrong" style={{ color: palette.orange }}>
+                {accuracy === null ? '–' : `${accuracy}%`}
               </AppText>
-            </View>
-          </>
-        )}
-      </Card>
-
-      <Card>
-        {rows.map(([label, value]) => (
-          <View key={label} style={[styles.row, { borderBottomColor: colors.border }]}>
-            <AppText style={styles.flex}>{label}</AppText>
-            <AppText variant="bodyStrong">{value}</AppText>
+            </Ring>
+            <AppText variant="bodySmall" color="textSecondary" style={styles.flex}>
+              {accuracy === null
+                ? 'Mindset accuracy: after practices and games, how often you used the right mindset.'
+                : `Mindset accuracy: the right mindset in ${summary?.mindsetCorrect ?? 0} of ${summary?.mindsetChecks ?? 0} checks.`}
+            </AppText>
           </View>
-        ))}
-      </Card>
+          {[['Active goals', String(activeGoals(goals).length)] as [string, string], ...rows].map(([label, value]) => (
+            <View key={label} style={[styles.row, { borderBottomColor: colors.border }]}>
+              <AppText style={styles.flex}>{label}</AppText>
+              <AppText variant="bodyStrong">{value}</AppText>
+            </View>
+          ))}
+        </Card>
+      ) : null}
     </Screen>
   );
 }
@@ -130,4 +132,6 @@ const styles = StyleSheet.create({
   day: { flex: 1, aspectRatio: 0.6, borderWidth: 1.5 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   flex: { flex: 1 },
+  rowPlain: { flexDirection: 'row', alignItems: 'center' },
+  toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 44 },
 });

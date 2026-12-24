@@ -25,3 +25,4 @@ export * from './Gauge';
 export * from './Ring';
 export * from './Vault';
 export * from './AthleteOverview';
+export * from './Hint';
