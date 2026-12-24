@@ -46,7 +46,7 @@ export default function More() {
             </AppText>
           </View>
         </View>
-        {account?.accountType === 'teen' ? (
+        {account?.accountType === 'teen' && account.linkStatus === 'approved' ? (
           <AppText variant="caption" color="textMuted">
             Linked to your parent. They see your progress, not your journal or reflections.
           </AppText>

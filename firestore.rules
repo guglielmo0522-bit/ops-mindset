@@ -26,8 +26,13 @@ service cloud.firestore {
 
     function userDoc() { return get(/databases/$(database)/documents/users/$(uid())).data; }
     function athleteDoc(a) { return get(/databases/$(database)/documents/athletes/$(a)).data; }
-    // A teen athlete becomes active only once a parent approves the link.
-    function isActive(ath) { return ath.kind != 'teen' || ath.get('parentUid', null) != null; }
+    // Teen parent approval (PLAN.md decision 16): off since 2026-12-24. Keep in step with
+    // TEEN_LINK.parentApprovalRequired in src/constants/policy.ts.
+    function teenApprovalRequired() { return false; }
+    // When approval is required, a teen athlete becomes active only once a parent approves the link.
+    function isActive(ath) {
+      return ath.kind != 'teen' || !teenApprovalRequired() || ath.get('parentUid', null) != null;
+    }
     function canTrain(a) {
       let ath = athleteDoc(a);
       return signedIn() && ath.ownerUid == uid() && isActive(ath);
@@ -43,7 +48,7 @@ service cloud.firestore {
         && d.keys().hasAll(['email', 'accountType', 'linkStatus', 'createdAt', 'updatedAt'])
         && str(d.email, 254)
         && d.accountType in ['parent', 'teen', 'adult']
-        && (d.accountType == 'teen' ? d.linkStatus == 'pending' : d.linkStatus == 'none')
+        && d.linkStatus == (d.accountType == 'teen' && teenApprovalRequired() ? 'pending' : 'none')
         && (d.accountType == 'parent' ? (!('birthDate' in d) || isLocalDate(d.birthDate)) : isLocalDate(d.birthDate))
         && stampedNow(d);
     }

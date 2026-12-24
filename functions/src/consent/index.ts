@@ -1,5 +1,5 @@
 /**
- * Parental consent for under-13 athletes ("email plus", PLAN.md decision 1).
+ * Parental consent for athletes under 18 added to a parent's account ("email plus", PLAN.md decisions 1 and 17).
  * - addChildProfile: a verified parent consents in the app; the consent record, the child profile and the
  *   confirmation email are written together.
  * - sendConsentFollowUps: hourly; sends the delayed follow-up email.
@@ -48,10 +48,10 @@ export const addChildProfile = onCall<AddChildProfileRequest, Promise<AddChildPr
       tx.get(athletes.where('ownerUid', '==', caller.uid).where('kind', '==', 'child').count()),
     ]);
     if (user.get('accountType') !== 'parent') {
-      throw new HttpsError('permission-denied', 'Only parent accounts can add an athlete under 13.');
+      throw new HttpsError('permission-denied', 'Only parent accounts can add an athlete under 18.');
     }
     if (existing.data().count >= CHILD_PROFILE_LIMITS.maxChildrenPerParent) {
-      throw new HttpsError('resource-exhausted', `A parent account can hold up to ${CHILD_PROFILE_LIMITS.maxChildrenPerParent} athletes under 13.`);
+      throw new HttpsError('resource-exhausted', `A parent account can hold up to ${CHILD_PROFILE_LIMITS.maxChildrenPerParent} athletes under 18.`);
     }
 
     const now = Timestamp.now();

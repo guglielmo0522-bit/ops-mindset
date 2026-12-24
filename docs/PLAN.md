@@ -35,8 +35,8 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 |---|----------|
 | 1 | Parental consent method: **email plus** (confirmation email + delayed follow-up email). Valid only because child data is used internally and never disclosed to third parties. Confirm with legal review before launch. |
 | 2 | Switching profiles and opening the parent area require device Face ID / Touch ID / passcode. |
-| 3 | Teens (13–17) have their own login but **can use the app only after a parent account approves the link**. |
-| 4 | When an under-13 athlete turns 13, the parent is prompted to convert the profile to a linked teen login; data is kept, and the parent view drops to progress-only. |
+| 3 | ~~Teens (13–17) have their own login but can use the app only after a parent account approves the link.~~ Replaced by decision 16: teens use the app without approval. |
+| 4 | ~~When an under-13 athlete turns 13, the parent is prompted to convert the profile to a linked teen login.~~ Replaced by decision 17: family profiles stay until 18, then move to the athlete's own account. |
 | 5 | AI provider for tip drafting: **OpenAI**. Model chosen at build time. |
 | 6 | Crashlytics enabled with no user identifiers attached. No analytics or advertising SDKs. |
 | 7 | English only; not in Apple's Kids Category (general audience with child protections); streak = any completed mental-training activity that day; admin tools live in the app and use tablet layouts on iPad. |
@@ -48,6 +48,8 @@ Mobile app that trains the **third pillar** (mental) alongside technical/tactica
 | 13 | **One Pro release (2026-12-07):** everything after v1.0 (the former v1.1, v1.2, v1.3 and v2.0 items) ships together as **OPS Pro (v1.1)** under one subscription price. Club licenses give a club's athletes Pro through club codes. |
 | 14 | **Look and feel (2026-12-07):** always the dark navy "game day" look (no light mode), matching the OPS screen preview and website colors; tabs **Home · Train · Tools · Progress · More** (Tools = Confidence Bank, Refocus Center, Pre-Game Prep, Post-Game Analysis, Performance Goals; More = profile, Commitment, switch profile, parent area, account); brand-gradient placeholders until OPS supplies licensed photos; no 30-day program in v1.0. |
 | 15 | **App Store account (2026-12-17):** the iOS app is published from the developer's **individual** Apple Developer account, so the App Store shows the developer's name as the seller. The privacy policy and support details still name Optimal Performance Solutions. |
+| 16 | **Teen parent approval off (2026-12-24):** COPPA covers only under-13s, so teens 13–17 sign up and use the app without a parent's approval, and an under-13 profile that turns 13 needs no approval when it moves to the teen's own login (decision 4's conversion keeps the data). This replaces the lock in decision 3. Parent linking stays in the code, switched off by `TEEN_LINK.parentApprovalRequired` (`src/constants/policy.ts`) and `teenApprovalRequired()` (`firestore.rules`); if the legal review (legal package, open question 4) requires approval, turn both back on. No optional parent link for teens in v1.0 yet. |
+| 17 | **Family profiles up to 17 (2026-12-24):** at sign-up, under-13s can't create an account and must be added by a parent; 13 and older can create their own account. A parent can also add any athlete under 18 as a profile in their account, with the same email-plus consent, notice and emails as under-13s, and full parent view. When a family profile turns 18, the parent and athlete are prompted to move it to the athlete's own account, keeping the data (not built yet). This replaces decision 4's turning-13 conversion: a family profile can stay in the parent's account until 18. |
 
 ---
 
@@ -111,8 +113,8 @@ Defined once in `src/theme/` and used by every component.
 
 | Athlete type | Login | Parent view | Data owner in Firestore |
 |---|---|---|---|
-| Under 13 | No own login. Parent signs in and picks the profile. | **Full**: journal, Bank, reflections, goals, progress, settings, export, delete, withdraw consent | Parent's account (`managedBy`) |
-| 13–17 | Own login (email, Apple, Google). Usable only after a parent approves the link. | **Progress only**: streaks, goals completed, activity, settings | Teen's account |
+| Under 13 (or any age under 18 if the parent adds them, decision 17) | No own login. Parent signs in and picks the profile. | **Full**: journal, Bank, reflections, goals, progress, settings, export, delete, withdraw consent | Parent's account (`managedBy`) |
+| 13–17 | Own login (email, Apple, Google). No parent approval (decision 16). | None while approval is off. If it is turned back on: **progress only** (streaks, goals completed, activity, settings) | Teen's account |
 | 18+ | Own login, no parent link | — | Own account |
 
 - **Age check:** a neutral date-of-birth question (day, month, year) at sign-up routes the user: under 13 to "ask a parent to set up", 13–17 to teen sign-up and parent link, 18+ to an adult account. Date of birth is stored so the app can prompt on the 13th and 18th birthdays.
@@ -512,7 +514,7 @@ Decision 13: the PDF's v1.1, v1.2, v1.3 and v2.0 items are combined into one Pro
 3. ~~**Logo:** high-resolution OPS logo.~~ Received 2026-12-05; the app icon and splash screen are made from it.
 4. **OpenAI API key** (organization account, with a spending limit set).
 5. ~~**Resend account** and DNS access~~ Done 2026-12-24: domain verified in Resend (DNS on Cloudflare, DMARC added); Trigger Email extension installed on dev, sending as OPS Mindset <noreply@optimalperformancesolutions.com> with replies to optimalperformance.info@gmail.com; mail documents deleted after 30 days. The Resend key is the `RESEND_API_KEY` secret; set it in prod before deploying the extension there.
-6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). Business name, address, phone and New York law (the LLC is a New York LLC) filled in 2026-12-18; inactive under-13 profiles are deleted after 24 months. Still open: retention for inactive accounts and consent records, arbitration or courts, and the effective date. The privacy policy must say OPS staff can see account emails and account details for support.
+6. **Legal review:** privacy policy, children's privacy notice, data retention policy, terms of use and the email-plus consent flow. Drafts: [legal package](https://claude.ai/artifact/6SBFf9hywqtK2hJFgNSE8X) (2026-12-08). Business name, address, phone and New York law (the LLC is a New York LLC) filled in 2026-12-18; inactive under-13 profiles are deleted after 24 months. Still open: retention for inactive accounts and consent records, arbitration or courts, the effective date, and whether parent approval is legally required for teens 13–17 (decision 16). The privacy policy must say OPS staff can see account emails and account details for support.
 7. ~~**Alex reviews** the drafted exercises, challenges and cues.~~ Done 2026-12-17: approved with no changes.
 8. **Before v1.1:** a paid Zoom account for the webinars, a monthly schedule and topics, and a short code of conduct for live sessions.
 

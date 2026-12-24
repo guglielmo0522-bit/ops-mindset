@@ -2,7 +2,7 @@ import type { User } from '@react-native-firebase/auth';
 import { doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
 import { httpsCallable } from '@react-native-firebase/functions';
 
-import type { AgeBand } from '@/constants/policy';
+import { TEEN_LINK, type AgeBand } from '@/constants/policy';
 import { db, functions, LOCAL_TIMES } from '@/lib/firebase';
 import { signOut } from '@/services/auth';
 import {
@@ -35,7 +35,8 @@ export function newUserFields(email: string, choice: AccountChoice) {
     accountType,
     // Parents' own date of birth is not kept unless they add an athlete profile for themselves.
     ...(accountType === 'parent' ? {} : { birthDate: choice.birthDate }),
-    linkStatus: accountType === 'teen' ? ('pending' as const) : ('none' as const),
+    // 'pending' locks a teen until a parent approves; only when approval is required.
+    linkStatus: accountType === 'teen' && TEEN_LINK.parentApprovalRequired ? ('pending' as const) : ('none' as const),
   };
 }
 

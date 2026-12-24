@@ -13,7 +13,7 @@ export const CALLABLES = {
   setAdminRole: 'setAdminRole',
 } as const;
 
-/** A verified parent adds an under-13 athlete and gives "email plus" consent in one step. */
+/** A verified parent adds an athlete under 18 and gives "email plus" consent in one step. */
 export interface AddChildProfileRequest {
   displayName: string;
   birthDate: LocalDate;

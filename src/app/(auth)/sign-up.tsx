@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 
 import { AppText, Button, Screen, SocialSignIn, TextField } from '@/components';
+import { TEEN_LINK } from '@/constants/policy';
 import { useAuth } from '@/providers/AuthProvider';
 import { signUpWithEmail } from '@/services/auth';
 import { authErrorMessage } from '@/utils/authErrors';
@@ -44,10 +45,10 @@ export default function SignUp() {
     <Screen>
       <AppText variant="h1">{isParent ? 'Create your parent account' : 'Create your account'}</AppText>
       <AppText color="textSecondary">
-        {isTeen
+        {isTeen && TEEN_LINK.parentApprovalRequired
           ? 'After this, you’ll ask a parent or guardian to approve your account. They’ll see your progress, not your journal.'
           : isParent
-            ? 'Next you’ll add your athletes and give consent for any under 13.'
+            ? 'Next you’ll add your athletes and give consent for each one under 18.'
             : 'Your training stays private to you.'}
       </AppText>
       <TextField

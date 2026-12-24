@@ -1,5 +1,6 @@
 import type { Audited, LocalDate, TimestampLike } from './common';
 
+/** child = a profile in a parent's account (any age under 18); teen and adult = the athlete's own login. */
 export type AthleteKind = 'child' | 'teen' | 'adult';
 
 export type CompetitiveLevel =

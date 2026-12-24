@@ -24,7 +24,7 @@ function cleanText(v: unknown, max: number): string | null {
 }
 
 /**
- * Validates an addChildProfile call. The server's clock is UTC, so on the child's 13th birthday
+ * Validates an addChildProfile call. The server's clock is UTC, so on the athlete's 18th birthday
  * the answer can differ from the device's by a few hours; the app checks first in local time.
  */
 export function parseAddChildRequest(data: unknown, today = new Date()): Parsed<AddChildProfileRequest> {
@@ -40,12 +40,12 @@ export function parseAddChildRequest(data: unknown, today = new Date()): Parsed<
   if (!isRealDate(d.birthDate)) return fail('Enter a real date of birth.');
   const age = ageFromBirthDate(d.birthDate, today);
   if (age < 0) return fail('Enter a real date of birth.');
-  if (age > AGE.childMax) return fail('Athletes 13 and older sign up with their own login and link to your account.');
+  if (age > AGE.familyMax) return fail('Athletes 18 and older sign up with their own account.');
 
   if (d.noticeVersion !== CONSENT.noticeVersion) {
     return fail('The children’s privacy notice has changed. Update the app and review it again.');
   }
-  if (d.agreed !== true) return fail('Consent is required to add an athlete under 13.');
+  if (d.agreed !== true) return fail('Consent is required to add an athlete under 18.');
 
   return {
     ok: true,

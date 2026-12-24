@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { AppText, Button, Screen } from '@/components';
+import { TEEN_LINK } from '@/constants/policy';
 import { ActiveAthleteProvider, useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { ReminderScheduler } from '@/providers/ReminderScheduler';
 import { useAuth } from '@/providers/AuthProvider';
@@ -19,7 +20,7 @@ export default function AppLayout() {
 
 /**
  * Who sees what:
- * - Teens waiting for a parent: the link screen only.
+ * - Teens waiting for a parent (only when TEEN_LINK.parentApprovalRequired): the link screen only.
  * - Parents: "Who's training?" picker until a profile is chosen; the parent area needs a device check.
  * - Any athlete profile (child, teen, adult): onboarding once, then the tabs.
  */
@@ -28,7 +29,7 @@ function AppStack() {
   const { account, adminRole } = useAuth();
   const { ready, activeAthlete, parentUnlocked, loadError } = useActiveAthlete();
   const isParent = account?.accountType === 'parent';
-  const teenLocked = account?.accountType === 'teen' && account.linkStatus !== 'approved';
+  const teenLocked = TEEN_LINK.parentApprovalRequired && account?.accountType === 'teen' && account.linkStatus !== 'approved';
 
   if (!ready) {
     return (
@@ -39,8 +40,10 @@ function AppStack() {
   }
 
   const onboarded = !!activeAthlete?.onboardingCompletedAt;
-  // Adults set up their own profile during onboarding; teens and children already have one.
-  const needsOnboarding = !teenLocked && (activeAthlete ? !onboarded : account?.accountType === 'adult');
+  // Adults and teens set up their own profile during onboarding (a teen linked through a parent already has one);
+  // children's profiles are made by the parent.
+  const ownsProfile = account?.accountType === 'adult' || account?.accountType === 'teen';
+  const needsOnboarding = !teenLocked && (activeAthlete ? !onboarded : ownsProfile);
   const inAthleteSpace = !teenLocked && !!activeAthlete && onboarded;
 
   return (

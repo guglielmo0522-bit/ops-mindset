@@ -33,9 +33,14 @@ describe('parseAddChildRequest', () => {
     expect(r).toEqual({ ok: true, value: { ...valid, displayName: 'Mia' } });
   });
 
-  it('rejects athletes who are 13 or older, using the full date of birth', () => {
-    expect(parseAddChildRequest({ ...valid, birthDate: '2013-12-05' }, today).ok).toBe(false); // 13 today
-    expect(parseAddChildRequest({ ...valid, birthDate: '2013-12-06' }, today).ok).toBe(true); // 13 tomorrow
+  it('accepts athletes aged 13 to 17', () => {
+    expect(parseAddChildRequest({ ...valid, birthDate: '2013-12-05' }, today).ok).toBe(true); // 13 today
+    expect(parseAddChildRequest({ ...valid, birthDate: '2009-01-01' }, today).ok).toBe(true); // 17
+  });
+
+  it('rejects athletes who are 18 or older, using the full date of birth', () => {
+    expect(parseAddChildRequest({ ...valid, birthDate: '2008-12-05' }, today).ok).toBe(false); // 18 today
+    expect(parseAddChildRequest({ ...valid, birthDate: '2008-12-06' }, today).ok).toBe(true); // 18 tomorrow
   });
 
   it('rejects future and impossible dates of birth', () => {

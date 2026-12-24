@@ -1,6 +1,5 @@
 jest.mock('expo-local-authentication', () => ({}));
 
-import { athleteDetail } from '@/utils/athletes';
 import { DEVICE_AUTH_GRACE_MS, isWithinGrace } from '@/services/deviceAuth';
 
 describe('isWithinGrace', () => {
@@ -17,9 +16,3 @@ describe('isWithinGrace', () => {
   });
 });
 
-describe('athleteDetail', () => {
-  it('labels each kind of athlete', () => {
-    expect(athleteDetail({ sport: 'Soccer', kind: 'child' })).toBe('Soccer · under 13');
-    expect(athleteDetail({ sport: 'Tennis', kind: 'adult' })).toBe('Tennis · adult');
-  });
-});

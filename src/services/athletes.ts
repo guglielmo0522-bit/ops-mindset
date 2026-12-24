@@ -47,9 +47,9 @@ export function completeOnboarding(
     updateDoc(doc(db, paths.athlete(existing.id)), { ...fields, ...stamps }).catch(onSyncError);
     return;
   }
-  if (account.accountType !== 'adult' || !account.birthDate) throw new Error('No athlete profile to set up.');
+  if (account.accountType === 'parent' || !account.birthDate) throw new Error('No athlete profile to set up.');
   addDoc(collection(db, COLLECTIONS.athletes), {
-    kind: 'adult',
+    kind: account.accountType, // 'adult' or 'teen', matching validSelfAthlete() in firestore.rules
     ownerUid: uid,
     birthDate: account.birthDate,
     ...fields,

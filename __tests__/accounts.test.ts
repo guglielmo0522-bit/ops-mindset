@@ -19,12 +19,12 @@ describe('accountTypeFor', () => {
 });
 
 describe('newUserFields', () => {
-  it('starts teens as pending a parent link and keeps their date of birth', () => {
+  it('starts teens unlocked (parent approval is off) and keeps their date of birth', () => {
     expect(newUserFields('t@x.com', { birthDate: '2011-06-01', band: 'teen', role: 'athlete' })).toEqual({
       email: 't@x.com',
       accountType: 'teen',
       birthDate: '2011-06-01',
-      linkStatus: 'pending',
+      linkStatus: 'none',
     });
   });
   it('does not keep a parent’s own date of birth', () => {

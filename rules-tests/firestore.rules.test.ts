@@ -46,7 +46,7 @@ async function seed(path: string, data: Record<string, unknown>) {
 const user = (accountType: string, extra: Record<string, unknown> = {}) => ({
   email: 'x@example.com',
   accountType,
-  linkStatus: accountType === 'teen' ? 'pending' : 'none',
+  linkStatus: 'none', // Teen parent approval is off (PLAN.md decision 16)
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
   ...extra,
@@ -90,6 +90,10 @@ describe('users', () => {
     await assertFails(
       setDoc(doc(as('teen1'), 'users/teen1'), user('teen', { birthDate: '2011-06-01', linkStatus: 'approved' })),
     );
+  });
+
+  it('starts teens unlocked while parent approval is off', async () => {
+    await assertFails(setDoc(doc(as('teen1'), 'users/teen1'), user('teen', { birthDate: '2011-06-01', linkStatus: 'pending' })));
   });
 
   it('requires a date of birth for teens and adults', async () => {
@@ -210,7 +214,7 @@ describe('training data privacy', () => {
     await seed('athletes/a1', { kind: 'adult', ownerUid: 'adult1', displayName: 'Sam', birthDate: '1990-04-02', sport: 'Soccer', createdAt: now, updatedAt: now });
     // Under-13 profile managed by parent1
     await seed('athletes/c1', { kind: 'child', ownerUid: 'parent1', parentUid: 'parent1', displayName: 'Kid', birthDate: '2016-01-01', sport: 'Soccer', consentId: 'k1', createdAt: now, updatedAt: now });
-    // Teen not yet approved
+    // Teen with no parent link
     await seed('athletes/t1', { kind: 'teen', ownerUid: 'teen1', displayName: 'Teen', birthDate: '2011-06-01', sport: 'Tennis', createdAt: now, updatedAt: now });
     // Teen approved by parent2
     await seed('athletes/t2', { kind: 'teen', ownerUid: 'teen2', parentUid: 'parent2', displayName: 'Teen2', birthDate: '2010-06-01', sport: 'Golf', createdAt: now, updatedAt: now });
@@ -231,9 +235,14 @@ describe('training data privacy', () => {
     await assertSucceeds(setDoc(doc(db, 'athletes/c1/summary/progress'), { streakDays: 1 }));
   });
 
-  it('locks a teen out of training data until a parent approves', async () => {
-    await assertFails(addDoc(collection(as('teen1'), 'athletes/t1/goals'), { goalText: 'x' }));
+  it('lets a teen with no parent link train (parent approval is off)', async () => {
+    await assertSucceeds(addDoc(collection(as('teen1'), 'athletes/t1/goals'), { goalText: 'x' }));
     await assertSucceeds(getDoc(doc(as('teen1'), 'athletes/t1')));
+  });
+
+  it('keeps an unlinked teen’s data from any parent', async () => {
+    await assertFails(getDoc(doc(as('parent2'), 'athletes/t1')));
+    await assertFails(getDocs(collection(as('parent1'), 'athletes/t1/goals')));
   });
 
   it('lets an approved teen train', async () => {

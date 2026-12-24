@@ -1,5 +1,5 @@
 /**
- * Children's privacy notice shown to a parent before they add an under-13 athlete,
+ * Children's privacy notice shown to a parent before they add an athlete under 18 to their account,
  * and quoted in the "email plus" consent emails.
  *
  * DRAFT — needs legal review before launch (PLAN.md, Owner Action Items #6).
@@ -31,7 +31,7 @@ export const CHILD_PRIVACY_NOTICE: readonly NoticeSection[] = [
   },
   {
     heading: 'How we use it',
-    body: 'Only to run the app for your child: saving their training, showing their progress and sending the reminders you set up. Date of birth is used only to apply the age rules, such as asking you to move your child to their own login when they turn 13.',
+    body: 'Only to run the app for your child: saving their training, showing their progress and sending the reminders you set up. Date of birth is used only to apply the age rules, such as asking you to move your child to their own account when they turn 18.',
   },
   {
     heading: 'Who we share it with',

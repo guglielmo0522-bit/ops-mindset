@@ -55,7 +55,7 @@ export default function ParentHome() {
           />
         ))}
       </View>
-      <Button label="Add an athlete under 13" variant="secondary" onPress={() => router.push('/add-child')} />
+      <Button label="Add an athlete under 18" variant="secondary" onPress={() => router.push('/add-child')} />
 
       <AppText variant="h2">Linked teens</AppText>
       {teens.length === 0 ? (

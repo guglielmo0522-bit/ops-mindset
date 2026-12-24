@@ -13,7 +13,7 @@ import { CHILD_PROFILE_LIMITS } from '@/types';
 type Step = { name: 'details' } | { name: 'tooOld' } | { name: 'consent'; child: NewChild } | { name: 'done'; child: NewChild };
 
 /**
- * Parent adds an under-13 athlete: details → children's privacy notice and consent → done.
+ * Parent adds an athlete under 18: details → children's privacy notice and consent → done.
  * Consent is "email plus": the server records it and emails the parent now and again later.
  */
 export default function AddChild() {
@@ -42,7 +42,8 @@ function Details({ onNext, onTooOld }: { onNext: (child: NewChild) => void; onTo
     <Screen footer={<Button label="Cancel" variant="ghost" onPress={() => router.back()} />}>
       <AppText variant="h1">Add an athlete</AppText>
       <AppText color="textSecondary">
-        For athletes under 13. Their profile lives in your account, and you can see everything they enter.
+        For athletes under 18. Their profile lives in your account, and you can see everything they enter. Athletes 13
+        and older can also sign up with their own login instead.
       </AppText>
       <TextField
         label="First name or nickname"
@@ -83,7 +84,7 @@ function Details({ onNext, onTooOld }: { onNext: (child: NewChild) => void; onTo
             setError('Enter your athlete’s name and sport.');
             return;
           }
-          if (band !== 'child') onTooOld();
+          if (band === 'adult') onTooOld();
           else onNext({ displayName: name, sport: sportName, birthDate });
         }}
       />
@@ -94,11 +95,8 @@ function Details({ onNext, onTooOld }: { onNext: (child: NewChild) => void; onTo
 function TooOld({ onBack }: { onBack: () => void }) {
   return (
     <Screen footer={<Button label="Back" variant="outline" onPress={onBack} />}>
-      <AppText variant="h1">They can have their own login</AppText>
-      <AppText color="textSecondary">
-        Athletes 13 and older sign up on their own device with their own login, then send you a request to link to
-        your account. Once you approve it, you’ll see their progress.
-      </AppText>
+      <AppText variant="h1">They need their own account</AppText>
+      <AppText color="textSecondary">Athletes 18 and older sign up on their own device with their own login.</AppText>
     </Screen>
   );
 }
