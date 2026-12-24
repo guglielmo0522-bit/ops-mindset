@@ -65,6 +65,9 @@ function AppStack() {
         <Stack.Screen name="goals/index" />
         <Stack.Screen name="goals/new" />
         <Stack.Screen name="session/[mode]" />
+        <Stack.Screen name="reflections/index" />
+        <Stack.Screen name="reflections/check-in" />
+        <Stack.Screen name="reflections/[id]" />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={!!adminRole}>

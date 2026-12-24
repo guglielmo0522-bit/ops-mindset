@@ -57,7 +57,9 @@ export default function Session() {
         onBack={() => setChecking(false)}
         onSave={(mindsetCheck) => {
           saveSession(athleteId, { mode, date: toLocalDate(), goalIds: active.map((g) => g.id), mindsetCheck });
-          router.back();
+          // After a game, the core loop continues with the emotions-only check-in (Ch. 9).
+          if (mode === 'game') router.replace('/reflections/check-in');
+          else router.back();
         }}
       />
     );

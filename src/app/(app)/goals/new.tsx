@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -16,6 +16,7 @@ type PairsStep = Extract<ExerciseStep, { kind: 'pairs' }>;
 const exercise = exerciseById('performance-goals');
 const outcomeStep = exercise.steps.find((s): s is ListStep => s.kind === 'list')!;
 const goalStep = exercise.steps.find((s): s is PairsStep => s.kind === 'pairs')!;
+const tweakStep = exerciseById('keeps-tweaks').steps.find((s): s is PairsStep => s.kind === 'pairs')!;
 
 /**
  * Guided flow from an outcome expectation to a performance goal (Ch. 4): name the result you're hoping for,
@@ -24,7 +25,10 @@ const goalStep = exercise.steps.find((s): s is PairsStep => s.kind === 'pairs')!
 export default function NewGoal() {
   const { spacing } = useTheme();
   const { activeAthlete } = useActiveAthlete();
-  const [step, setStep] = useState<'outcome' | 'goal'>('outcome');
+  // Tweak → Goal (feature G): opened from a reflection with the Tweak to work on.
+  const params = useLocalSearchParams<{ tweak?: string; reflectionId?: string; tweakIndex?: string }>();
+  const fromTweak = params.tweak && params.reflectionId ? { text: params.tweak, reflectionId: params.reflectionId, index: Number(params.tweakIndex ?? 0) } : null;
+  const [step, setStep] = useState<'outcome' | 'goal'>(fromTweak ? 'goal' : 'outcome');
   const [outcome, setOutcome] = useState('');
   const [goal, setGoal] = useState('');
   const [nudged, setNudged] = useState(false);
@@ -40,7 +44,11 @@ export default function NewGoal() {
       setNudged(true);
       return;
     }
-    createGoal(activeAthlete.id, { goalText, ...(outcomeText ? { outcomeExpectation: outcomeText } : {}) });
+    createGoal(activeAthlete.id, {
+      goalText,
+      ...(outcomeText ? { outcomeExpectation: outcomeText } : {}),
+      ...(fromTweak ? { fromReflectionId: fromTweak.reflectionId, fromTweakIndex: fromTweak.index } : {}),
+    });
     router.back();
   }
 
@@ -80,13 +88,21 @@ export default function NewGoal() {
       footer={
         <>
           <Button label={nudged ? 'Save it anyway' : 'Save goal'} onPress={save} disabled={!goalText} />
-          <Button label="Back" variant="ghost" onPress={() => setStep('outcome')} />
+          <Button label="Back" variant="ghost" onPress={() => (fromTweak ? router.back() : setStep('outcome'))} />
         </>
       }
     >
-      <ScreenHeader title="New goal" subtitle="Step 2 of 2" icon="flag" />
-      <AppText variant="h2">{goalStep.title}</AppText>
-      <AppText color="textSecondary">{goalStep.prompt.text}</AppText>
+      <ScreenHeader title="New goal" subtitle={fromTweak ? 'From your Tweak' : 'Step 2 of 2'} icon="flag" />
+      <AppText variant="h2">{fromTweak ? tweakStep.title : goalStep.title}</AppText>
+      <AppText color="textSecondary">{fromTweak ? tweakStep.prompt.text : goalStep.prompt.text}</AppText>
+      {fromTweak ? (
+        <Card>
+          <AppText variant="label" color="textMuted">
+            Your Tweak
+          </AppText>
+          <AppText>{fromTweak.text}</AppText>
+        </Card>
+      ) : null}
       {outcomeText ? (
         <Card>
           <AppText variant="label" color="textMuted">
@@ -96,7 +112,7 @@ export default function NewGoal() {
         </Card>
       ) : null}
       <TextField
-        label={goalStep.answerLabel}
+        label={fromTweak ? tweakStep.answerLabel : goalStep.answerLabel}
         value={goal}
         onChangeText={(v) => {
           setGoal(v);
@@ -120,9 +136,9 @@ export default function NewGoal() {
         <AppText variant="label" color="textMuted">
           Example
         </AppText>
-        {goalStep.example ? (
+        {(fromTweak ? tweakStep : goalStep).example ? (
           <AppText variant="bodySmall" color="textSecondary">
-            “{goalStep.example.from}” → “{goalStep.example.to}”
+            “{(fromTweak ? tweakStep : goalStep).example!.from}” → “{(fromTweak ? tweakStep : goalStep).example!.to}”
           </AppText>
         ) : null}
         {activeAthlete.sport ? (

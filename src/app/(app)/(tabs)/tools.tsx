@@ -21,7 +21,9 @@ export default function Tools() {
             onPress={() =>
               t.exercise === 'performance-goals'
                 ? router.push('/goals')
-                : router.push({ pathname: '/tool/[id]', params: { id: t.exercise } })
+                : t.exercise === 'keeps-tweaks'
+                  ? router.push('/reflections')
+                  : router.push({ pathname: '/tool/[id]', params: { id: t.exercise } })
             }
           />
         ))}
