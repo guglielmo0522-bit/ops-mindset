@@ -92,6 +92,8 @@ export interface RoutineDoc extends Audited {
   name: string;
   phases: Record<RoutinePhaseKey, RoutineStep[]>;
   thoughts: { text: string; helpful: boolean }[]; // Pre-game thoughts check
+  phaseNotes?: Partial<Record<RoutinePhaseKey, string>>; // "Playlist in the car", "Three breaths at the line"
+  lastRunAt?: TimestampLike;
 }
 
 // ---------- G. Keeps & Tweaks (Ch. 9) ----------
