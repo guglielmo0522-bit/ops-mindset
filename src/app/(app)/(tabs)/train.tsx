@@ -1,16 +1,28 @@
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText, Card, IconRow, Screen, ScreenHeader } from '@/components';
 import { CHALLENGES } from '@/content/challenges';
 import { CUES } from '@/content/cues';
-import { exerciseById } from '@/content/exercises';
 import { MINDSET_TOOL } from '@/content/tools';
+import { UNLOCK_HINTS, useChallengeUnlocks } from '@/hooks/useChallengeUnlocks';
+import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
+import { watchChallenges } from '@/services/challenges';
 import { gradients, palette, useTheme } from '@/theme';
+import type { ChallengeDoc, WithId } from '@/types';
+import { challengeState } from '@/utils/challenges';
+import { toLocalDate } from '@/utils/dates';
 
 /** Train: Practice vs Game mode (feature B) and the six Commitment Challenges. */
 export default function Train() {
   const { spacing } = useTheme();
+  const { activeAthlete } = useActiveAthlete();
+  const athleteId = activeAthlete?.id;
+  const unlocks = useChallengeUnlocks(athleteId);
+  const [docs, setDocs] = useState<WithId<ChallengeDoc>[]>([]);
+  useEffect(() => (athleteId ? watchChallenges(athleteId, setDocs) : undefined), [athleteId]);
+  const today = toLocalDate();
   return (
     <Screen edges={['top']}>
       <ScreenHeader title="Train" subtitle="Build your mental game daily." />
@@ -42,17 +54,31 @@ export default function Train() {
       />
 
       <AppText variant="h2">Commitment Challenges</AppText>
-      <AppText color="textSecondary">One-week challenges. Each unlocks after its exercise.</AppText>
+      <AppText color="textSecondary">One week each. Check in daily to earn the badge.</AppText>
       <View style={{ gap: spacing.sm }}>
-        {CHALLENGES.map((c) => (
-          <IconRow
-            key={c.id}
-            icon="ribbon"
-            title={c.title}
-            subtitle={`Unlocks after ${exerciseById(c.exercise).title}`}
-            trailing="lock"
-          />
-        ))}
+        {CHALLENGES.map((c) => {
+          const state = challengeState(docs.find((d) => d.id === c.id) ?? null, unlocks[c.exercise], today);
+          const subtitle =
+            state.kind === 'locked'
+              ? `Unlock: ${UNLOCK_HINTS[c.exercise].text.toLowerCase()}`
+              : state.kind === 'available'
+                ? 'Ready to start'
+                : state.kind === 'active'
+                  ? `Day ${state.day} of 7${state.checkedInToday ? ' · checked in' : ' · check in today'}`
+                  : state.badge
+                    ? 'Badge earned'
+                    : 'Week finished · try again';
+          return (
+            <IconRow
+              key={c.id}
+              icon={state.kind === 'finished' && state.badge ? 'ribbon' : 'flag-outline'}
+              title={c.title}
+              subtitle={subtitle}
+              trailing={state.kind === 'locked' ? 'lock' : 'chevron'}
+              onPress={() => router.push({ pathname: '/challenges/[id]', params: { id: c.id } })}
+            />
+          );
+        })}
       </View>
     </Screen>
   );

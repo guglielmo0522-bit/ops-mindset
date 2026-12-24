@@ -75,6 +75,7 @@ function AppStack() {
         <Stack.Screen name="pregame/index" />
         <Stack.Screen name="pregame/edit" />
         <Stack.Screen name="pregame/run" />
+        <Stack.Screen name="challenges/[id]" />
         <Stack.Screen name="refocus/plan" />
         <Stack.Screen name="refocus/reset" options={{ animation: 'fade' }} />
       </Stack.Protected>

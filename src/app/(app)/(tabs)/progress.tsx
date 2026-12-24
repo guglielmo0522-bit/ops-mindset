@@ -1,15 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, AthleteCard, Card, Gauge, Ring, Screen, ScreenHeader } from '@/components';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
+import { CHALLENGES } from '@/content/challenges';
 import { watchBank } from '@/services/bank';
+import { watchChallenges } from '@/services/challenges';
 import { watchGoals } from '@/services/goals';
 import { watchProgress } from '@/services/progress';
 import { watchFocusPlan, watchRefocusLogs } from '@/services/refocus';
 import { palette, useTheme } from '@/theme';
-import type { GoalDoc, ProgressSummary, RefocusLogDoc, WithId } from '@/types';
+import type { ChallengeDoc, GoalDoc, ProgressSummary, RefocusLogDoc, WithId } from '@/types';
 import { toLocalDate } from '@/utils/dates';
 import { athleteCard, fitnessFor } from '@/utils/game';
 import { activeGoals } from '@/utils/goals';
@@ -31,6 +34,7 @@ export default function Progress() {
   const [deposits, setDeposits] = useState(0);
   const [hasPlan, setHasPlan] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [challenges, setChallenges] = useState<WithId<ChallengeDoc>[]>([]);
   const athleteId = activeAthlete?.id;
 
   useEffect(() => (athleteId ? watchProgress(athleteId, setSummary) : undefined), [athleteId]);
@@ -38,6 +42,7 @@ export default function Progress() {
   useEffect(() => (athleteId ? watchRefocusLogs(athleteId, setLogs) : undefined), [athleteId]);
   useEffect(() => (athleteId ? watchBank(athleteId, (e) => setDeposits(e.length)) : undefined), [athleteId]);
   useEffect(() => (athleteId ? watchFocusPlan(athleteId, (pl) => setHasPlan(!!pl)) : undefined), [athleteId]);
+  useEffect(() => (athleteId ? watchChallenges(athleteId, setChallenges) : undefined), [athleteId]);
 
   const today = toLocalDate();
   const dates = summary?.activeDates ?? [];
@@ -89,6 +94,28 @@ export default function Progress() {
         </AppText>
       </Card>
 
+      <View style={{ gap: spacing.sm }}>
+        <AppText variant="label" color="textMuted">
+          Badges · {challenges.filter((c) => c.badge).length} of {CHALLENGES.length}
+        </AppText>
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          {CHALLENGES.map((c) => {
+            const earned = challenges.some((d) => d.id === c.id && d.badge);
+            return (
+              <Pressable
+                key={c.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${c.title} badge${earned ? ', earned' : ', not earned yet'}`}
+                onPress={() => router.push({ pathname: '/challenges/[id]', params: { id: c.id } })}
+                style={[styles.badge, { borderRadius: radii.pill, borderColor: earned ? palette.orange : colors.border, backgroundColor: earned ? 'rgba(247,144,30,0.15)' : 'transparent' }]}
+              >
+                <Ionicons name="ribbon" size={22} color={earned ? palette.orange : colors.border} />
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: showAll }}
@@ -133,5 +160,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   flex: { flex: 1 },
   rowPlain: { flexDirection: 'row', alignItems: 'center' },
+  badge: { flex: 1, aspectRatio: 1, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   toggle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 44 },
 });

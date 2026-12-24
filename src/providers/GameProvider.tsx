@@ -9,7 +9,7 @@ import { gradients, palette, useTheme } from '@/theme';
 import { feedback } from '@/utils/feedback';
 
 /** A full-screen moment: a level-up or a streak milestone. Small saves only get a toast. */
-export type Celebration = { kind: 'level'; level: string } | { kind: 'streak'; days: number };
+export type Celebration = { kind: 'level'; level: string } | { kind: 'streak'; days: number } | { kind: 'badge'; title: string };
 
 interface GameState {
   /** Device setting: full-screen celebrations on or off (the game layer can be turned down). */
@@ -50,12 +50,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(() => ({ celebrationsOn, setCelebrationsOn, celebrate }), [celebrationsOn, setCelebrationsOn, celebrate]);
-  const title = current?.kind === 'level' ? current.level : current ? `${current.days}-day streak` : '';
-  const eyebrow = current?.kind === 'level' ? 'Level up' : 'Streak milestone';
+  const title = !current ? '' : current.kind === 'level' ? current.level : current.kind === 'badge' ? current.title : `${current.days}-day streak`;
+  const eyebrow = current?.kind === 'level' ? 'Level up' : current?.kind === 'badge' ? 'Badge earned' : 'Streak milestone';
   const body =
     current?.kind === 'level'
       ? 'Every rep counts. You’re building a stronger mental game.'
-      : 'Consistency is how confidence is built. Keep showing up.';
+      : current?.kind === 'badge'
+        ? 'You kept your commitment for a week. That’s what mental toughness looks like.'
+        : 'Consistency is how confidence is built. Keep showing up.';
 
   return (
     <GameContext.Provider value={value}>
@@ -65,7 +67,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
           {current ? (
             <Animated.View entering={ZoomIn.springify()} style={[styles.card, { gap: spacing.md, padding: spacing.xl, backgroundImage: gradients.hero }]}>
               <Animated.View entering={FadeIn.delay(150)}>
-                <Ionicons name={current.kind === 'level' ? 'trophy' : 'flame'} size={72} color={palette.orange} />
+                <Ionicons name={current.kind === 'level' ? 'trophy' : current.kind === 'badge' ? 'ribbon' : 'flame'} size={72} color={palette.orange} />
               </Animated.View>
               <AppText variant="label" style={{ color: palette.orange }}>
                 {eyebrow}

@@ -127,8 +127,17 @@ export type ChallengeChapter = 4 | 5 | 6 | 7 | 8 | 9;
 export interface ChallengeDoc extends Audited {
   chapter: ChallengeChapter;
   startedOn: LocalDate;
-  checkIns: { date: LocalDate; done: boolean; note?: string }[];
+  /** One per day at most. Every answer counts as showing up, "no" included: honesty is the effort. */
+  checkIns: ChallengeCheckIn[];
   completedAt?: TimestampLike;
+  /** Earned with enough check-ins (CHALLENGE_RULES.badgeCheckIns). */
+  badge?: boolean;
+}
+
+export interface ChallengeCheckIn {
+  date: LocalDate;
+  answer: 'yes' | 'partly' | 'no';
+  note?: string;
 }
 
 // ---------- L. Confidence and focus check-ins ----------
