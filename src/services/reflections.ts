@@ -1,6 +1,7 @@
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from '@react-native-firebase/firestore';
 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
+import { mindsetCounters, recordActivity } from '@/services/progress';
 import { paths, type LocalDate, type MindsetCheck, type ReflectionDoc, type ReflectionItem, type WithId } from '@/types';
 import { sortReflections } from '@/utils/reflections';
 
@@ -30,6 +31,7 @@ export function startReflection(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
+  recordActivity(athleteId);
   return ref.id;
 }
 
@@ -47,6 +49,7 @@ export function saveKeepsAndTweaks(
     completedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
+  recordActivity(athleteId, { reflectionsCompleted: 1, ...mindsetCounters(extra.mindsetCheck) });
 }
 
 export function saveFollowUp(athleteId: string, id: string, followUp: { workedOnGoals: boolean; progress?: string; stillToImprove?: string }) {
@@ -54,4 +57,5 @@ export function saveFollowUp(athleteId: string, id: string, followUp: { workedOn
     followUp: { ...followUp, at: serverTimestamp() },
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
+  recordActivity(athleteId);
 }

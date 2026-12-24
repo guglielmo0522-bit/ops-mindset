@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Screen, ScreenHeader } from '@/components';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { deleteGoal, setGoalStatus, setWorkedOn, watchGoals } from '@/services/goals';
 import { minTouchTarget, palette, useTheme } from '@/theme';
@@ -77,13 +78,20 @@ export default function Goals() {
 
 function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: string }) {
   const { spacing, radii, colors } = useTheme();
+  const saved = useSaved();
   const today = toLocalDate();
   const done = workedOnOn(goal, today);
   const days = goal.workedOnDates.length;
 
   function more() {
     Alert.alert(goal.goalText, undefined, [
-      { text: 'Mark as reached', onPress: () => setGoalStatus(athleteId, goal.id, 'achieved') },
+      {
+        text: 'Mark as reached',
+        onPress: () => {
+          setGoalStatus(athleteId, goal.id, 'achieved');
+          saved('Goal reached. Well done!');
+        },
+      },
       {
         text: 'Remove goal',
         style: 'destructive',
@@ -115,7 +123,10 @@ function GoalCard({ goal, athleteId }: { goal: WithId<GoalDoc>; athleteId: strin
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done }}
         accessibilityLabel="Worked on it today"
-        onPress={() => setWorkedOn(athleteId, goal.id, today, !done)}
+        onPress={() => {
+          setWorkedOn(athleteId, goal.id, today, !done);
+          if (!done) saved('Worked on it today');
+        }}
         style={[
           styles.toggle,
           {

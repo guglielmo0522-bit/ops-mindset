@@ -41,17 +41,18 @@ export interface AthleteDoc extends Audited {
  * The only athlete data a linked teen's parent can read (progress-only view).
  */
 export interface ProgressSummary {
-  streakDays: number;
-  longestStreakDays: number;
+  /** Written with merge updates as the athlete trains, so any field may be missing until its first use. */
+  streakDays?: number;
+  longestStreakDays?: number;
   lastActiveDate?: LocalDate;
-  activeDates: LocalDate[]; // Last 60 active days, newest first
-  sessionsCompleted: number;
-  goalsCreated: number;
-  goalsWorkedOn: number;
-  reflectionsCompleted: number;
-  tweaksTurnedIntoGoals: number;
-  mindsetChecks: number;
-  mindsetCorrect: number; // Used for mindset accuracy = correct / checks
-  challengesCompleted: number;
+  activeDates?: LocalDate[]; // Every day with a completed mental-training activity (decision 7)
+  sessionsCompleted?: number;
+  goalsCreated?: number;
+  goalsWorkedOn?: number;
+  reflectionsCompleted?: number;
+  tweaksTurnedIntoGoals?: number;
+  mindsetChecks?: number;
+  mindsetCorrect?: number; // Used for mindset accuracy = correct / checks
+  challengesCompleted?: number;
   updatedAt: TimestampLike;
 }

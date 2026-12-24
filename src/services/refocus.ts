@@ -1,6 +1,7 @@
 import { collection, doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
+import { recordActivity } from '@/services/progress';
 import { paths, type FocusPlanDoc, type LocalDate, type RefocusLogDoc, type SessionModeKey, type WithId } from '@/types';
 
 /**
@@ -41,4 +42,5 @@ export function logRefocus(athleteId: string, log: { date: LocalDate; used: bool
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
+  if (log.used) recordActivity(athleteId);
 }

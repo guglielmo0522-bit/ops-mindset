@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, IconRow, Screen, ScreenHeader, TextField } from '@/components';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { addBankEntry, deleteBankEntry, watchBank } from '@/services/bank';
 import { minTouchTarget, palette, useTheme } from '@/theme';
@@ -42,6 +43,7 @@ export default function Bank() {
 function CategoryCard(props: { athleteId: string; category: BankCategory; title: string; placeholder: string; entries: WithId<BankEntryDoc>[] }) {
   const { athleteId, category, entries } = props;
   const { spacing, colors } = useTheme();
+  const saved = useSaved();
   const [adding, setAdding] = useState(false);
   const [text, setText] = useState('');
   const full = entries.length >= BANK_LIMITS.entriesPerCategoryMax;
@@ -50,6 +52,7 @@ function CategoryCard(props: { athleteId: string; category: BankCategory; title:
     const clean = cleanGoalText(text, BANK_LIMITS.textMax);
     if (!clean) return;
     addBankEntry(athleteId, category, clean);
+    saved('Deposit added');
     setText('');
     setAdding(false);
   }

@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { ToastProvider } from '@/providers/ToastProvider';
 import { configureNotifications } from '@/services/reminders';
 import { fontAssets, ThemeProvider, useTheme } from '@/theme';
 
@@ -18,9 +19,11 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <RootStack />
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <RootStack />
+        </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

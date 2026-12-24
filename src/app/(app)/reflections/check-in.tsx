@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, ChoiceChips, Screen, ScreenHeader, TextField } from '@/components';
 import { EMOTIONS, QUICK_CHECK_IN_INTRO } from '@/content/reflection';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { startReflection } from '@/services/reflections';
 import { minTouchTarget, useTheme } from '@/theme';
@@ -20,6 +21,7 @@ const WHEN = [
 export default function CheckIn() {
   const { spacing, colors, radii } = useTheme();
   const { activeAthlete } = useActiveAthlete();
+  const saved = useSaved();
   const [when, setWhen] = useState<'today' | 'yesterday' | null>('today');
   const [felt, setFelt] = useState<string[]>([]);
   const [note, setNote] = useState('');
@@ -33,6 +35,7 @@ export default function CheckIn() {
       emotions: felt,
       ...(cleanNote ? { note: cleanNote } : {}),
     });
+    saved('Check-in saved');
     if (reflectNow) router.replace({ pathname: '/reflections/[id]', params: { id } });
     else router.back();
   }

@@ -6,6 +6,7 @@ import { AppText, Button, Card, Screen, ScreenHeader, TextField } from '@/compon
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { saveRoutine, watchRoutine } from '@/services/routine';
+import { useToast } from '@/providers/ToastProvider';
 import { minTouchTarget, palette, useTheme } from '@/theme';
 import type { RoutineDoc, RoutinePhaseKey, RoutineStep } from '@/types';
 import { linesToList } from '@/utils/refocus';
@@ -27,6 +28,7 @@ export default function EditRoutine() {
 
 function RoutineForm({ athleteId, routine }: { athleteId: string; routine: RoutineDoc | null }) {
   const { spacing, colors, radii } = useTheme();
+  const toast = useToast();
   const [step, setStep] = useState<'thoughts' | 'tools'>('thoughts');
   const [thoughtText, setThoughtText] = useState(routine?.thoughts.map((t) => t.text).join('\n') ?? '');
   const [unhelpful, setUnhelpful] = useState<string[]>(routine?.thoughts.filter((t) => !t.helpful).map((t) => t.text) ?? []);
@@ -45,6 +47,7 @@ function RoutineForm({ athleteId, routine }: { athleteId: string; routine: Routi
       { name: 'My routine', phases, thoughts: thoughts.map((text) => ({ text, helpful: !unhelpful.includes(text) })), phaseNotes },
       !routine,
     );
+    toast({ title: 'Routine saved' });
     router.back();
   }
 

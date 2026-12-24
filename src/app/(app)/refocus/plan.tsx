@@ -7,6 +7,7 @@ import { CUES } from '@/content/cues';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { saveFocusPlan, watchFocusPlan } from '@/services/refocus';
+import { useToast } from '@/providers/ToastProvider';
 import { useTheme } from '@/theme';
 import type { FocusPlanDoc } from '@/types';
 import { FOCUS_LIMITS, linesToList } from '@/utils/refocus';
@@ -29,6 +30,7 @@ export default function RefocusPlan() {
 
 function PlanForm({ athleteId, plan }: { athleteId: string; plan: FocusPlanDoc | null }) {
   const { spacing } = useTheme();
+  const toast = useToast();
   const [controllables, setControllables] = useState(plan?.controllables.join('\n') ?? '');
   const [uncontrollables, setUncontrollables] = useState(plan?.uncontrollables.join('\n') ?? '');
   const [distractions, setDistractions] = useState(plan?.distractions.join('\n') ?? '');
@@ -51,6 +53,7 @@ function PlanForm({ athleteId, plan }: { athleteId: string; plan: FocusPlanDoc |
       },
       !plan,
     );
+    toast({ title: 'Refocus plan saved' });
     router.back();
   }
 

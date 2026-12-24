@@ -7,8 +7,11 @@ import { EXERCISES } from '@/content/exercises';
 import { toolFor } from '@/content/tools';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchGoals } from '@/services/goals';
+import { watchProgress } from '@/services/progress';
 import { gradients, minTouchTarget, palette, useTheme } from '@/theme';
+import { toLocalDate } from '@/utils/dates';
 import { activeGoals } from '@/utils/goals';
+import { activeInLast, currentStreak } from '@/utils/progress';
 
 const FOCUS_LABELS: Record<string, string> = {
   goals: 'Performance Goals',
@@ -26,14 +29,17 @@ function todaysFocusIndex(): number {
   return day % EXERCISES.length;
 }
 
-/** Home dashboard (OPS screen preview). Stats fill in as Phase 3 records training. */
+/** Home dashboard (OPS screen preview): today's focus, streak, goals, this week's activity and the modes. */
 export default function Home() {
   const { spacing, radii, colors } = useTheme();
   const { activeAthlete } = useActiveAthlete();
   const [focus] = useState(() => EXERCISES[todaysFocusIndex()]);
   const [goalCount, setGoalCount] = useState(0);
+  const [activeDates, setActiveDates] = useState<string[]>([]);
   const athleteId = activeAthlete?.id;
   useEffect(() => (athleteId ? watchGoals(athleteId, (g) => setGoalCount(activeGoals(g).length)) : undefined), [athleteId]);
+  useEffect(() => (athleteId ? watchProgress(athleteId, (s) => setActiveDates(s?.activeDates ?? [])) : undefined), [athleteId]);
+  const today = toLocalDate();
   if (!activeAthlete) return <Screen edges={['top']}>{null}</Screen>;
 
   return (
@@ -70,9 +76,9 @@ export default function Home() {
       />
 
       <View style={[styles.row, { gap: spacing.sm }]}>
-        <StatTile icon="flame" value="0" label="Day streak" />
+        <StatTile icon="flame" value={String(currentStreak(activeDates, today))} label="Day streak" />
         <StatTile icon="flag" value={String(goalCount)} label="Goals" />
-        <StatTile icon="checkmark-done" value="0" label="Check-ins" />
+        <StatTile icon="checkmark-done" value={`${activeInLast(activeDates, today, 7)}/7`} label="This week" />
       </View>
 
       <Card gradient={gradients.game} style={{ borderColor: colors.border }}>

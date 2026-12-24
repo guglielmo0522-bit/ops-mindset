@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { AppText, Button, Card, ChoiceChips, EMPTY_MINDSET_ANSWERS, MindsetCheckFields, Screen, ScreenHeader, TextField, type MindsetAnswers } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { sportExample } from '@/content/sportExamples';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchGoals } from '@/services/goals';
 import { logRefocus } from '@/services/refocus';
@@ -130,6 +131,7 @@ function KeepsAndTweaksForm({ athleteId, reflection, when, sport }: { athleteId:
   const [keeps, setKeeps] = useState(['', '', '']);
   const [tweaks, setTweaks] = useState(['', '', '']);
   const [answers, setAnswers] = useState<MindsetAnswers>(EMPTY_MINDSET_ANSWERS);
+  const saved = useSaved();
   const example = sportExample(sport);
   const k = cleanItems(keeps);
   const t = cleanItems(tweaks);
@@ -144,6 +146,7 @@ function KeepsAndTweaksForm({ athleteId, reflection, when, sport }: { athleteId:
     const refocus = refocusFrom(answers.refocusUsed, answers.refocusWorked);
     saveKeepsAndTweaks(athleteId, reflection.id, k, t, { ...(mindsetCheck ? { mindsetCheck } : {}), ...(refocus ? { refocus } : {}) });
     if (refocus) logRefocus(athleteId, { date: reflection.gameDate, ...refocus, mode: 'game' });
+    saved('Reflection saved');
   }
 
   return (
@@ -184,12 +187,14 @@ function FollowUpForm({ athleteId, reflectionId }: { athleteId: string; reflecti
   const [worked, setWorked] = useState<'yes' | 'no' | null>(null);
   const [progress, setProgress] = useState('');
   const [still, setStill] = useState('');
+  const saved = useSaved();
 
   function save() {
     if (!worked) return;
     const p = cleanGoalText(progress, REFLECTION_LIMITS.itemMax);
     const s = cleanGoalText(still, REFLECTION_LIMITS.itemMax);
     saveFollowUp(athleteId, reflectionId, { workedOnGoals: worked === 'yes', ...(p ? { progress: p } : {}), ...(s ? { stillToImprove: s } : {}) });
+    saved('Follow-up saved');
   }
 
   return (

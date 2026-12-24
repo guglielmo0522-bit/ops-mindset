@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, EMPTY_MINDSET_ANSWERS, MindsetCheckFields, Screen, TextField, type MindsetAnswers } from '@/components';
 import { CUES } from '@/content/cues';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { setWorkedOn, watchGoals } from '@/services/goals';
 import { logRefocus } from '@/services/refocus';
@@ -43,6 +44,7 @@ export default function Session() {
   const { mode: param } = useLocalSearchParams<{ mode: string }>();
   const mode: SessionModeKey = param === 'game' ? 'game' : 'practice';
   const { activeAthlete } = useActiveAthlete();
+  const saved = useSaved();
   const [goals, setGoals] = useState<WithId<GoalDoc>[]>([]);
   const [checking, setChecking] = useState(false);
   const athleteId = activeAthlete?.id;
@@ -59,6 +61,7 @@ export default function Session() {
           const date = toLocalDate();
           saveSession(athleteId, { mode, date, goalIds: active.map((g) => g.id), mindsetCheck, ...(refocus ? { refocus } : {}) });
           if (refocus) logRefocus(athleteId, { date, ...refocus, mode });
+          saved('Practice logged');
           router.back();
         }}
       />

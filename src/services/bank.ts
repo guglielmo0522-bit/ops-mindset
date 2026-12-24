@@ -1,6 +1,7 @@
 import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc } from '@react-native-firebase/firestore';
 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
+import { recordActivity } from '@/services/progress';
 import { paths, type BankCategory, type BankEntryDoc, type DrainerDoc, type WithId } from '@/types';
 import { sortEntries } from '@/utils/bank';
 
@@ -23,6 +24,7 @@ export function watchBank(athleteId: string, onChange: (entries: WithId<BankEntr
 export function addBankEntry(athleteId: string, category: BankCategory, text: string): string {
   const ref = doc(bankOf(athleteId));
   setDoc(ref, { category, text, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }).catch(() => undefined);
+  recordActivity(athleteId);
   return ref.id;
 }
 

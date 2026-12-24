@@ -11,6 +11,7 @@ import {
 } from '@react-native-firebase/firestore';
 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
+import { recordActivity } from '@/services/progress';
 import { paths, type GoalDoc, type GoalStatus, type LocalDate, type WithId } from '@/types';
 import { sortGoals } from '@/utils/goals';
 
@@ -46,6 +47,7 @@ export function createGoal(athleteId: string, goal: NewGoal, onSyncError: (e: Er
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(onSyncError);
+  recordActivity(athleteId, { goalsCreated: 1, tweaksTurnedIntoGoals: goal.fromReflectionId ? 1 : 0 });
   return ref.id;
 }
 
@@ -54,6 +56,7 @@ export function setWorkedOn(athleteId: string, goalId: string, date: LocalDate, 
     workedOnDates: worked ? arrayUnion(date) : arrayRemove(date),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);
+  if (worked) recordActivity(athleteId, { goalsWorkedOn: 1 });
 }
 
 export function setGoalStatus(athleteId: string, goalId: string, status: GoalStatus) {

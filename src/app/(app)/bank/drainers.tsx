@@ -6,6 +6,7 @@ import { AppText, Button, Card, Checkbox, Screen, ScreenHeader, TextField } from
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { addBankEntry, deleteDrainer, saveDrainer, updateBankEntry, watchBank, watchDrainers } from '@/services/bank';
+import { useToast } from '@/providers/ToastProvider';
 import { palette, useTheme } from '@/theme';
 import type { BankEntryDoc, DrainerDoc, WithId } from '@/types';
 import { BANK_LIMITS } from '@/utils/bank';
@@ -76,6 +77,7 @@ export default function Drainers() {
 function DrainerForm(props: { athleteId: string; drainer: WithId<DrainerDoc> | null; entries: WithId<BankEntryDoc>[]; onDone: () => void }) {
   const { athleteId, drainer, entries } = props;
   const { spacing } = useTheme();
+  const toast = useToast();
   const existingStatement = entries.find((e) => drainer?.pairedBankIds.includes(e.id) && e.category === 'statement');
   const [text, setText] = useState(drainer?.text ?? '');
   const [statement, setStatement] = useState(existingStatement?.text ?? '');
@@ -98,6 +100,7 @@ function DrainerForm(props: { athleteId: string; drainer: WithId<DrainerDoc> | n
       statementId = null; // Unpaired; the statement stays in the Bank as a deposit
     }
     saveDrainer(athleteId, drainer?.id ?? null, cleanText, [...(statementId ? [statementId] : []), ...evidence]);
+    toast({ title: 'Drainer saved' });
     props.onDone();
   }
 

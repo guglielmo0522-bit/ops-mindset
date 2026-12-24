@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { AppText, Button, Card, Screen, ScreenHeader, TextField } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { sportExample } from '@/content/sportExamples';
+import { useSaved } from '@/hooks/useSaved';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { createGoal } from '@/services/goals';
 import { palette, useTheme } from '@/theme';
@@ -25,6 +26,7 @@ const tweakStep = exerciseById('keeps-tweaks').steps.find((s): s is PairsStep =>
 export default function NewGoal() {
   const { spacing } = useTheme();
   const { activeAthlete } = useActiveAthlete();
+  const saved = useSaved();
   // Tweak → Goal (feature G): opened from a reflection with the Tweak to work on.
   const params = useLocalSearchParams<{ tweak?: string; reflectionId?: string; tweakIndex?: string }>();
   const fromTweak = params.tweak && params.reflectionId ? { text: params.tweak, reflectionId: params.reflectionId, index: Number(params.tweakIndex ?? 0) } : null;
@@ -49,6 +51,7 @@ export default function NewGoal() {
       ...(outcomeText ? { outcomeExpectation: outcomeText } : {}),
       ...(fromTweak ? { fromReflectionId: fromTweak.reflectionId, fromTweakIndex: fromTweak.index } : {}),
     });
+    saved(fromTweak ? 'Tweak turned into a goal' : 'Goal saved');
     router.back();
   }
 

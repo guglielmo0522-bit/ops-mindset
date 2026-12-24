@@ -424,6 +424,7 @@ ops-mindset/
 - Firestore security rules with emulator tests; offline persistence verified
 
 ### Phase 3: Core loop (Weeks 6–10)
+- **Status 2026-12-24:** first versions of B, C, D, E, F, G and L built (sessions, goals, Confidence Bank, Refocus Center, Pre-Game Prep, Keeps & Tweaks, streaks and progress, save confirmations). After a game the app asks for emotions only; the mindset check moves to the next-day reflection. Still to do: parent views of training data, UX review items (Home built around before / during / after, drafts, undo, first-run guidance), and testing on iPhone and tablets.
 - Practice and Game mode with mindset check; Performance Goals; Confidence Bank, Drainers and Make a Withdrawal
 - Focus and Refocus Builder; pre-game routine builder and run-through; Keeps & Tweaks with Tweak → Goal
 - Streak and progress summary; parent views (full and progress-only)

@@ -1,6 +1,7 @@
 import { collection, doc, serverTimestamp, setDoc, updateDoc } from '@react-native-firebase/firestore';
 
 import { db } from '@/lib/firebase';
+import { mindsetCounters, recordActivity } from '@/services/progress';
 import { paths, type LocalDate, type MindsetCheck, type SessionModeKey } from '@/types';
 
 /** Practice and Game sessions (PLAN.md feature B): athletes/{id}/sessions. Saved when the athlete finishes.
@@ -15,6 +16,7 @@ export function saveSession(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(onSyncError);
+  recordActivity(athleteId, { sessionsCompleted: 1, ...mindsetCounters(session.mindsetCheck) });
 }
 
 /** The athlete's own reminder for each mode, kept on the athlete profile. */
