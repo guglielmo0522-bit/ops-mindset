@@ -1,9 +1,23 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 
 import { IconRow, Screen, ScreenHeader } from '@/components';
+import type { ExerciseId } from '@/content/exercises';
 import { TOOLS } from '@/content/tools';
 import { useTheme } from '@/theme';
+
+/** Tools built so far open their own screens; the rest show the exercise overview until they're built. */
+const BUILT: Partial<Record<ExerciseId, Href>> = {
+  'performance-goals': '/goals',
+  'keeps-tweaks': '/reflections',
+  'confidence-bank': '/bank',
+};
+
+function openTool(id: ExerciseId) {
+  const href = BUILT[id];
+  if (href) router.push(href);
+  else router.push({ pathname: '/tool/[id]', params: { id } });
+}
 
 /** Tools: the core mental-training tools, each built on one of the book's exercises. */
 export default function Tools() {
@@ -18,13 +32,7 @@ export default function Tools() {
             icon={t.icon}
             title={t.title}
             subtitle={t.subtitle}
-            onPress={() =>
-              t.exercise === 'performance-goals'
-                ? router.push('/goals')
-                : t.exercise === 'keeps-tweaks'
-                  ? router.push('/reflections')
-                  : router.push({ pathname: '/tool/[id]', params: { id: t.exercise } })
-            }
+            onPress={() => openTool(t.exercise)}
           />
         ))}
       </View>
