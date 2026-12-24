@@ -8,7 +8,7 @@ export interface SessionDoc extends Audited {
   mode: SessionModeKey;
   date: LocalDate;
   goalIds: string[]; // Goals shown in Training Mindset
-  mindsetCheck?: MindsetCheck;
+  mindsetCheck?: MindsetCheck; // Practice: straight after. Game: in the next-day reflection instead.
   refocus?: { used: boolean; worked?: boolean }; // E. usage log
 }
 
@@ -62,6 +62,14 @@ export interface FocusPlanDoc extends Audited {
   resetBreath: boolean;
 }
 
+/** athletes/{id}/refocusLogs/{logId}: "Did I use it? Did it work?" after a session or a reset. */
+export interface RefocusLogDoc extends Audited {
+  date: LocalDate;
+  used: boolean;
+  worked?: boolean;
+  mode?: SessionModeKey;
+}
+
 // ---------- F. Pre-Game Mental Warm-Up (Ch. 8) ----------
 
 export type WarmupTool =
@@ -102,6 +110,9 @@ export interface ReflectionDoc extends Audited {
   keeps: ReflectionItem[];
   tweaks: ReflectionItem[];
   completedAt?: TimestampLike; // Full reflection done
+  /** After a game the mindset check happens here, the next day, not straight after the game (Ch. 7 and 9). */
+  mindsetCheck?: MindsetCheck;
+  refocus?: { used: boolean; worked?: boolean };
   followUp?: { workedOnGoals: boolean; progress?: string; stillToImprove?: string; at: TimestampLike };
 }
 

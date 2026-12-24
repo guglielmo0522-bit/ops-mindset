@@ -2,16 +2,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Button, Card, ChoiceChips, Screen, ScreenHeader, TextField } from '@/components';
+import { AppText, Button, Card, ChoiceChips, EMPTY_MINDSET_ANSWERS, MindsetCheckFields, Screen, ScreenHeader, TextField, type MindsetAnswers } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { sportExample } from '@/content/sportExamples';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { watchGoals } from '@/services/goals';
+import { logRefocus } from '@/services/refocus';
 import { saveFollowUp, saveKeepsAndTweaks, watchReflections } from '@/services/reflections';
 import { palette } from '@/theme';
 import type { GoalDoc, ReflectionDoc, WithId } from '@/types';
 import { addDays, toLocalDate } from '@/utils/dates';
-import { cleanGoalText } from '@/utils/goals';
+import { cleanGoalText, mindsetCheckFrom, refocusFrom } from '@/utils/goals';
 import { cleanItems, gameDateLabel, REFLECTION_LIMITS, reflectionStage } from '@/utils/reflections';
 
 type ListStep = Extract<ExerciseStep, { kind: 'list' }>;
@@ -128,15 +129,28 @@ function ListFields({ title, values, onChange, placeholder }: { title: string; v
 function KeepsAndTweaksForm({ athleteId, reflection, when, sport }: { athleteId: string; reflection: WithId<ReflectionDoc>; when: string; sport: string }) {
   const [keeps, setKeeps] = useState(['', '', '']);
   const [tweaks, setTweaks] = useState(['', '', '']);
+  const [answers, setAnswers] = useState<MindsetAnswers>(EMPTY_MINDSET_ANSWERS);
   const example = sportExample(sport);
   const k = cleanItems(keeps);
   const t = cleanItems(tweaks);
+
+  function save() {
+    const mindsetCheck = mindsetCheckFrom({
+      usedRightMindset: answers.used,
+      switched: answers.switched === null ? null : answers.switched === 'yes',
+      trigger: answers.trigger,
+      nextTime: answers.nextTime,
+    });
+    const refocus = refocusFrom(answers.refocusUsed, answers.refocusWorked);
+    saveKeepsAndTweaks(athleteId, reflection.id, k, t, { ...(mindsetCheck ? { mindsetCheck } : {}), ...(refocus ? { refocus } : {}) });
+    if (refocus) logRefocus(athleteId, { date: reflection.gameDate, ...refocus, mode: 'game' });
+  }
 
   return (
     <Screen
       footer={
         <>
-          <Button label="Save reflection" onPress={() => saveKeepsAndTweaks(athleteId, reflection.id, k, t)} disabled={k.length === 0 || t.length === 0} />
+          <Button label="Save reflection" onPress={save} disabled={k.length === 0 || t.length === 0} />
           <Button label="Later" variant="ghost" onPress={() => router.back()} />
         </>
       }
@@ -155,6 +169,8 @@ function KeepsAndTweaksForm({ athleteId, reflection, when, sport }: { athleteId:
         {tweaksStep.prompt.text}
       </AppText>
       <ListFields title="Tweak" values={tweaks} onChange={setTweaks} placeholder={example.tweak.text} />
+      <AppText variant="h2">My mindset in the game</AppText>
+      <MindsetCheckFields mode="game" value={answers} onChange={setAnswers} />
     </Screen>
   );
 }

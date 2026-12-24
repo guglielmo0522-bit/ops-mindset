@@ -1,7 +1,7 @@
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from '@react-native-firebase/firestore';
 
 import { db, LOCAL_TIMES } from '@/lib/firebase';
-import { paths, type LocalDate, type ReflectionDoc, type ReflectionItem, type WithId } from '@/types';
+import { paths, type LocalDate, type MindsetCheck, type ReflectionDoc, type ReflectionItem, type WithId } from '@/types';
 import { sortReflections } from '@/utils/reflections';
 
 /** Keeps & Tweaks (PLAN.md feature G): athletes/{id}/reflections. Writes apply on the device and sync later. */
@@ -33,10 +33,17 @@ export function startReflection(
   return ref.id;
 }
 
-export function saveKeepsAndTweaks(athleteId: string, id: string, keeps: ReflectionItem[], tweaks: ReflectionItem[]) {
+export function saveKeepsAndTweaks(
+  athleteId: string,
+  id: string,
+  keeps: ReflectionItem[],
+  tweaks: ReflectionItem[],
+  extra: { mindsetCheck?: MindsetCheck; refocus?: { used: boolean; worked?: boolean } } = {},
+) {
   updateDoc(doc(reflectionsOf(athleteId), id), {
     keeps,
     tweaks,
+    ...extra,
     completedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }).catch(() => undefined);

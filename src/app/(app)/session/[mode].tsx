@@ -3,15 +3,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, ChoiceChips, Screen, TextField } from '@/components';
+import { AppText, Button, Card, EMPTY_MINDSET_ANSWERS, MindsetCheckFields, Screen, TextField, type MindsetAnswers } from '@/components';
 import { CUES } from '@/content/cues';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
 import { setWorkedOn, watchGoals } from '@/services/goals';
+import { logRefocus } from '@/services/refocus';
 import { saveModeReminder, saveSession } from '@/services/sessions';
 import { gradients, minTouchTarget, palette, useTheme } from '@/theme';
 import type { GoalDoc, MindsetCheck, SessionModeKey, WithId } from '@/types';
 import { toLocalDate } from '@/utils/dates';
-import { activeGoals, mindsetCheckFrom, workedOnOn } from '@/utils/goals';
+import { activeGoals, mindsetCheckFrom, refocusFrom, workedOnOn } from '@/utils/goals';
 
 const LOOK = {
   practice: {
@@ -53,18 +54,34 @@ export default function Session() {
   if (checking) {
     return (
       <MindsetCheckScreen
-        mode={mode}
         onBack={() => setChecking(false)}
-        onSave={(mindsetCheck) => {
-          saveSession(athleteId, { mode, date: toLocalDate(), goalIds: active.map((g) => g.id), mindsetCheck });
-          // After a game, the core loop continues with the emotions-only check-in (Ch. 9).
-          if (mode === 'game') router.replace('/reflections/check-in');
-          else router.back();
+        onSave={(mindsetCheck, refocus) => {
+          const date = toLocalDate();
+          saveSession(athleteId, { mode, date, goalIds: active.map((g) => g.id), mindsetCheck, ...(refocus ? { refocus } : {}) });
+          if (refocus) logRefocus(athleteId, { date, ...refocus, mode });
+          router.back();
         }}
       />
     );
   }
-  return <ModeScreen mode={mode} athleteId={athleteId} goals={active} reminder={reminderOf(activeAthlete, mode)} onFinish={() => setChecking(true)} />;
+
+  // After a game: no analysis yet. Save the session and go straight to the emotions-only check-in (Ch. 9);
+  // the mindset check comes in the next-day reflection.
+  function finishGame() {
+    if (!athleteId) return;
+    saveSession(athleteId, { mode: 'game', date: toLocalDate(), goalIds: [] });
+    router.replace('/reflections/check-in');
+  }
+
+  return (
+    <ModeScreen
+      mode={mode}
+      athleteId={athleteId}
+      goals={active}
+      reminder={reminderOf(activeAthlete, mode)}
+      onFinish={mode === 'game' ? finishGame : () => setChecking(true)}
+    />
+  );
 }
 
 function reminderOf(a: { practiceReminderText?: string; gameReminderText?: string }, mode: SessionModeKey): string {
@@ -164,7 +181,7 @@ function ModeScreen(props: { mode: SessionModeKey; athleteId: string; goals: Wit
           <Button
             label="Need a reset?"
             variant="outline"
-            onPress={() => router.push({ pathname: '/tool/[id]', params: { id: 'focus-refocus' } })}
+            onPress={() => router.push('/refocus/reset')}
           />
         </>
       )}
@@ -188,43 +205,28 @@ function GoalCheck({ text, done, onPress }: { text: string; done: boolean; onPre
   );
 }
 
-const YES_PARTLY_NO = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'partly', label: 'Partly' },
-  { value: 'no', label: 'No' },
-] as const;
-const YES_NO = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'no', label: 'No' },
-] as const;
-
-/** After the session (Ch. 7): did I use the right mindset, did I switch, what triggered it, what next time. */
-function MindsetCheckScreen({ mode, onBack, onSave }: { mode: SessionModeKey; onBack: () => void; onSave: (c: MindsetCheck) => void }) {
-  const [used, setUsed] = useState<MindsetCheck['usedRightMindset'] | null>(null);
-  const [switched, setSwitched] = useState<'yes' | 'no' | null>(null);
-  const [trigger, setTrigger] = useState('');
-  const [nextTime, setNextTime] = useState('');
-  const check = mindsetCheckFrom({ usedRightMindset: used, switched: switched === null ? null : switched === 'yes', trigger, nextTime });
-  const right = mode === 'practice' ? 'Training Mindset' : 'Game-Day Mindset';
-  const other = mode === 'practice' ? 'Game-Day Mindset' : 'Training Mindset';
+/** After practice (Ch. 7): the mindset check and refocus log, while it's fresh. */
+function MindsetCheckScreen({ onBack, onSave }: { onBack: () => void; onSave: (c: MindsetCheck, refocus: { used: boolean; worked?: boolean } | null) => void }) {
+  const [answers, setAnswers] = useState<MindsetAnswers>(EMPTY_MINDSET_ANSWERS);
+  const check = mindsetCheckFrom({
+    usedRightMindset: answers.used,
+    switched: answers.switched === null ? null : answers.switched === 'yes',
+    trigger: answers.trigger,
+    nextTime: answers.nextTime,
+  });
 
   return (
     <Screen
       footer={
         <>
-          <Button label="Save" onPress={() => check && onSave(check)} disabled={!check} />
+          <Button label="Save" onPress={() => check && onSave(check, refocusFrom(answers.refocusUsed, answers.refocusWorked))} disabled={!check} />
           <Button label="Back" variant="ghost" onPress={onBack} />
         </>
       }
     >
       <AppText variant="h1">Mindset check</AppText>
       <AppText color="textSecondary">A minute to look back while it’s fresh.</AppText>
-      <ChoiceChips label={`Did I use my ${right}?`} options={YES_PARTLY_NO} value={used} onChange={setUsed} />
-      <ChoiceChips label={`Did I slip into my ${other}?`} options={YES_NO} value={switched} onChange={setSwitched} />
-      {switched === 'yes' ? (
-        <TextField label="What triggered it?" value={trigger} onChangeText={setTrigger} maxLength={200} placeholder="A mistake, a bad call, the score…" />
-      ) : null}
-      <TextField label="What will I do next time?" value={nextTime} onChangeText={setNextTime} maxLength={200} multiline placeholder="Use my cue word and reset." />
+      <MindsetCheckFields mode="practice" value={answers} onChange={setAnswers} />
     </Screen>
   );
 }

@@ -3,10 +3,11 @@ import { collection, doc, serverTimestamp, setDoc, updateDoc } from '@react-nati
 import { db } from '@/lib/firebase';
 import { paths, type LocalDate, type MindsetCheck, type SessionModeKey } from '@/types';
 
-/** Practice and Game sessions (PLAN.md feature B): athletes/{id}/sessions. Saved when the athlete finishes. */
+/** Practice and Game sessions (PLAN.md feature B): athletes/{id}/sessions. Saved when the athlete finishes.
+ * Game sessions carry no mindset check: it is asked in the next-day reflection. */
 export function saveSession(
   athleteId: string,
-  session: { mode: SessionModeKey; date: LocalDate; goalIds: string[]; mindsetCheck: MindsetCheck },
+  session: { mode: SessionModeKey; date: LocalDate; goalIds: string[]; mindsetCheck?: MindsetCheck; refocus?: { used: boolean; worked?: boolean } },
   onSyncError: (e: Error) => void = () => undefined,
 ): void {
   setDoc(doc(collection(db, paths.athleteCollection(athleteId, 'sessions'))), {

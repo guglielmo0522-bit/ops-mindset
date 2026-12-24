@@ -1,4 +1,4 @@
-import { activeGoals, cleanGoalText, mindsetCheckFrom, soundsLikeOutcome, sortGoals, workedOnOn } from '@/utils/goals';
+import { activeGoals, cleanGoalText, mindsetCheckFrom, refocusFrom, soundsLikeOutcome, sortGoals, workedOnOn } from '@/utils/goals';
 
 describe('soundsLikeOutcome', () => {
   it('flags outcome expectations from the book', () => {
@@ -59,5 +59,14 @@ describe('mindsetCheckFrom', () => {
       usedRightMindset: 'yes',
       switched: false,
     });
+  });
+});
+
+describe('refocusFrom', () => {
+  it('records whether the refocus was used and worked', () => {
+    expect(refocusFrom(null, null)).toBeNull();
+    expect(refocusFrom('no', 'yes')).toEqual({ used: false });
+    expect(refocusFrom('yes', null)).toEqual({ used: true });
+    expect(refocusFrom('yes', 'no')).toEqual({ used: true, worked: false });
   });
 });

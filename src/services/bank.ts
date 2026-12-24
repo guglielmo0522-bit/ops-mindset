@@ -26,6 +26,10 @@ export function addBankEntry(athleteId: string, category: BankCategory, text: st
   return ref.id;
 }
 
+export function updateBankEntry(athleteId: string, id: string, text: string) {
+  setDoc(doc(bankOf(athleteId), id), { text, updatedAt: serverTimestamp() }, { merge: true }).catch(() => undefined);
+}
+
 export function deleteBankEntry(athleteId: string, id: string) {
   deleteDoc(doc(bankOf(athleteId), id)).catch(() => undefined);
 }

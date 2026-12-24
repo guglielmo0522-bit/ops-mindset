@@ -71,6 +71,9 @@ function AppStack() {
         <Stack.Screen name="bank/index" />
         <Stack.Screen name="bank/drainers" />
         <Stack.Screen name="bank/withdraw" />
+        <Stack.Screen name="refocus/index" />
+        <Stack.Screen name="refocus/plan" />
+        <Stack.Screen name="refocus/reset" options={{ animation: 'fade' }} />
       </Stack.Protected>
       {/* Parent area: unlocked with Face ID, Touch ID or the passcode; locks when the app is backgrounded. */}
       <Stack.Protected guard={!!adminRole}>

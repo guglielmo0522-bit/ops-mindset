@@ -70,3 +70,9 @@ export function mindsetCheckFrom(input: {
     ...(nextTime ? { nextTime } : {}),
   };
 }
+
+/** The refocus answer from a mindset check: absent when not answered. */
+export function refocusFrom(used: 'yes' | 'no' | null, worked: 'yes' | 'no' | null): { used: boolean; worked?: boolean } | null {
+  if (used === null) return null;
+  return used === 'yes' ? { used: true, ...(worked ? { worked: worked === 'yes' } : {}) } : { used: false };
+}

@@ -86,7 +86,7 @@ export default function Home() {
       <Button
         label="Need a reset?"
         icon={<AppText style={{ color: palette.navy }}>→</AppText>}
-        onPress={() => router.push({ pathname: '/tool/[id]', params: { id: 'focus-refocus' } })}
+        onPress={() => router.push('/refocus/reset')}
       />
 
       <IconRow

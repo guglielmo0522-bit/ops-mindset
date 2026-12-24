@@ -5,7 +5,7 @@ import { Alert, View } from 'react-native';
 import { AppText, Button, Card, Checkbox, Screen, ScreenHeader, TextField } from '@/components';
 import { exerciseById, type ExerciseStep } from '@/content/exercises';
 import { useActiveAthlete } from '@/providers/ActiveAthleteProvider';
-import { addBankEntry, deleteDrainer, saveDrainer, watchBank, watchDrainers } from '@/services/bank';
+import { addBankEntry, deleteDrainer, saveDrainer, updateBankEntry, watchBank, watchDrainers } from '@/services/bank';
 import { palette, useTheme } from '@/theme';
 import type { BankEntryDoc, DrainerDoc, WithId } from '@/types';
 import { BANK_LIMITS } from '@/utils/bank';
@@ -88,11 +88,14 @@ function DrainerForm(props: { athleteId: string; drainer: WithId<DrainerDoc> | n
   function save() {
     if (!cleanText) return;
     const cleanStatement = cleanGoalText(statement, BANK_LIMITS.textMax);
+    // A drainer's statement is also a Bank deposit: edit it in place rather than adding a second one.
     let statementId: string | null = existingStatement?.id ?? null;
-    if (cleanStatement && cleanStatement !== existingStatement?.text) {
-      statementId = addBankEntry(athleteId, 'statement', cleanStatement); // A new statement is also a deposit
+    if (cleanStatement && existingStatement && cleanStatement !== existingStatement.text) {
+      updateBankEntry(athleteId, existingStatement.id, cleanStatement);
+    } else if (cleanStatement && !existingStatement) {
+      statementId = addBankEntry(athleteId, 'statement', cleanStatement);
     } else if (!cleanStatement) {
-      statementId = null;
+      statementId = null; // Unpaired; the statement stays in the Bank as a deposit
     }
     saveDrainer(athleteId, drainer?.id ?? null, cleanText, [...(statementId ? [statementId] : []), ...evidence]);
     props.onDone();

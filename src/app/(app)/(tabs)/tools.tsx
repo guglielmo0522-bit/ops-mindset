@@ -11,6 +11,7 @@ const BUILT: Partial<Record<ExerciseId, Href>> = {
   'performance-goals': '/goals',
   'keeps-tweaks': '/reflections',
   'confidence-bank': '/bank',
+  'focus-refocus': '/refocus',
 };
 
 function openTool(id: ExerciseId) {
